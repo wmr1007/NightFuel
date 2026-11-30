@@ -8,6 +8,145 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Playfair+Display:wght@900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap">
 <link rel="stylesheet" href="styles.css">
+<style>
+/* Screen 1 styles. styles.css holds the base look (colors, fonts, header, headings),
+   so this page carries its own buttons, tags, stats, dialogs and form styles,
+   the same way screen-2.html does. Colors come only from the styles.css variables,
+   so dark mode works too. */
+
+/* Buttons */
+.btn {
+  display: inline-block; font-family: var(--sans); font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.2;
+  background: var(--red); color: var(--red-ink); border: 1px solid var(--red);
+  border-radius: 3px; padding: 9px 14px; cursor: pointer; text-align: center;
+}
+.btn:hover { text-decoration: none; filter: brightness(0.92); }
+.btn.secondary { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn.link { background: transparent; color: var(--blue); border-color: transparent; padding-inline: 0; }
+.btn.small { font-size: 11px; padding: 6px 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
+
+/* Tags */
+.tag {
+  display: inline-block; font-family: var(--sans); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; line-height: 1;
+  padding: 4px 6px; border: 1px solid var(--muted); border-radius: 3px; color: var(--ink-soft);
+  white-space: nowrap; vertical-align: middle;
+}
+.tag.tonight { border-color: var(--blue); color: var(--blue); }
+.tag.topoff  { background: var(--red); border-color: var(--red); color: var(--red-ink); }
+.tag.skip    { border-color: var(--red); color: var(--red); }
+.tag.diesel  { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.tag.gas     { border-color: var(--ink); color: var(--ink); }
+
+/* Dateline under the title */
+.dateline { font-family: var(--sans); font-size: 13px; color: var(--ink-soft); border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
+.dateline b { color: var(--ink); }
+
+/* Weather bulletin */
+.bulletin { border: 2px solid var(--red); border-radius: 3px; padding: 14px 16px; margin: 22px 0; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.bulletin .label { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); }
+.bulletin .text { flex: 1; min-width: 240px; }
+.bulletin.is-set { border-color: var(--ink); }
+.bulletin.is-set .label { color: var(--ink); }
+
+/* Tonight */
+.tonight { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+.big-number { font-family: var(--serif-display); font-weight: 900; font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; }
+.facts { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-family: var(--sans); font-size: 13px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; text-align: right; }
+.countdown { font-family: var(--sans); font-size: 13px; font-weight: 700; color: var(--red); margin-top: 8px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 14px 0 4px; }
+.steps span { height: 3px; background: var(--rule); }
+.steps span.done { background: var(--ink); }
+.steps span.now { background: var(--red); }
+.step-labels { display: grid; grid-template-columns: repeat(4, 1fr); font-family: var(--sans); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 13px; }
+th { text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--ink); }
+td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.unit { font-weight: 700; }
+
+/* Month stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.stat { padding: 10px 12px 12px; border-left: 1px solid var(--rule); }
+.stat:first-child { padding-left: 0; border-left: 0; }
+.stat-value { font-family: var(--serif-display); font-weight: 900; font-size: 30px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.stat-value.alert { color: var(--red); }
+.stat-label { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.stat-note { font-family: var(--sans); font-size: 12px; color: var(--ink-soft); }
+
+/* Lots */
+.lot { border-top: 1px solid var(--rule); padding: 16px 0; }
+.lot:first-of-type { border-top: 0; padding-top: 4px; }
+.lot-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.lot-meta { font-family: var(--sans); font-size: 13px; color: var(--ink-soft); margin: 4px 0 10px; }
+.gate-code { font-weight: 700; letter-spacing: 0.08em; background: var(--tint); border: 1px solid var(--rule); border-radius: 3px; padding: 1px 6px; }
+.days { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0 12px; }
+.day {
+  font-family: var(--sans); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  min-width: 42px; padding: 7px 0; border: 1px solid var(--rule); border-radius: 3px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.day[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.day.today { box-shadow: 0 0 0 2px var(--red); }
+
+/* Two columns: activity | fuel + quick links */
+.split { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: start; }
+.activity { list-style: none; margin: 0; padding: 0; }
+.activity li { border-bottom: 1px solid var(--rule); padding: 10px 0; }
+.activity li b { display: block; }
+.activity .when { font-family: var(--sans); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--red); }
+.activity li.fresh { animation: fade .4s ease; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.prices { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--ink); }
+.quick { list-style: none; margin: 0; padding: 0; font-family: var(--sans); font-size: 14px; }
+.quick li { border-bottom: 1px solid var(--rule); }
+.quick a, .quick button { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 11px 0; background: none; border: 0; font: inherit; color: var(--blue); cursor: pointer; text-align: left; }
+.quick span { color: var(--muted); font-size: 12px; }
+
+/* Dialogs + forms */
+dialog { border: 2px solid var(--ink); border-radius: 3px; padding: 22px; width: min(460px, calc(100vw - 32px)); background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+dialog h2 { margin-bottom: 8px; }
+dialog p { margin: 0 0 12px; color: var(--ink-soft); }
+.field { display: grid; gap: 4px; margin: 10px 0; }
+.field label { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+input[type="text"], input[type="number"], input[type="date"], select {
+  font: inherit; font-family: var(--sans); font-size: 16px; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--muted); border-radius: 3px; padding: 9px 10px; width: 100%;
+}
+input:focus-visible, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+[aria-invalid="true"] { border-color: var(--red) !important; }
+.error { font-family: var(--sans); font-size: 12px; color: var(--red); min-height: 1em; }
+.notice { font-family: var(--sans); font-size: 12px; color: var(--ink-soft); background: var(--tint); border: 1px solid var(--rule); border-radius: 3px; padding: 8px 10px; margin: 8px 0; }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 10;
+  font-family: var(--sans); font-size: 13px; font-weight: 600; background: var(--ink); color: var(--paper);
+  padding: 10px 16px; border-radius: 3px; max-width: calc(100vw - 32px); opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* Footer */
+.footer { margin-top: 56px; border-top: 2px solid var(--ink); padding: 14px 0 40px; font-family: var(--sans); font-size: 12px; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .tonight, .split { grid-template-columns: 1fr; gap: 20px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  .big-number { font-size: 44px; }
+  .bulletin .btn { width: 100%; }
+  .two { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
 </head>
 <body>
 <header class="container">
@@ -28,11 +167,413 @@
 <main class="container">
   <div class="kicker">Screen 1 · Ops manager (web)</div>
   <h1>Tonight&rsquo;s fills</h1>
-  <p class="owner">Owner: Screen owner A</p>
-  <div class="placeholder">Each lot and its vehicles, fill nights per lot, and the &ldquo;Top off everything tonight&rdquo; button (features 1 and 2). Sample data: <code>NIGHTFUEL.lots</code>, <code>NIGHTFUEL.vehicles</code>, <code>NIGHTFUEL.stormTopOff</code>.</div>
+  <p class="owner">Owner: Ryan Kovner (Screen owner A)</p>
+  <p class="dateline" id="dateline"></p>
+
+  <!-- Storm top-off (feature 2) -->
+  <section class="bulletin" id="bulletin" aria-live="polite">
+    <div class="text">
+      <div class="label" id="bulletinLabel">Weather bulletin</div>
+      <div id="bulletinText"></div>
+    </div>
+    <button class="btn" data-topoff>Top off everything tonight</button>
+  </section>
+
+  <!-- Tonight -->
+  <div class="section-label">Tonight</div>
+  <section class="tonight" aria-live="polite">
+    <div>
+      <div class="big-number" id="tCount"></div>
+      <div class="countdown" id="tCountdown"></div>
+      <dl class="facts">
+        <dt>Lot</dt><dd id="tLots"></dd>
+        <dt>Driver window</dt><dd>11 p.m. – 4 a.m.</dd>
+        <dt>Est. gallons</dt><dd id="tGal" class="num"></dd>
+        <dt>Report emailed</dt><dd id="tReport"></dd>
+      </dl>
+      <div class="steps" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="step-labels" aria-hidden="true"><span>Scheduled</span><span>Filling</span><span>Done</span><span>Report</span></div>
+      <div class="actions">
+        <a class="btn secondary" href="screen-3.html">View this morning&rsquo;s report</a>
+        <a class="btn link" href="screen-2.html">Driver run sheet →</a>
+      </div>
+    </div>
+    <div>
+      <table>
+        <caption class="sr-only" style="position:absolute;left:-9999px">Vehicles getting fueled tonight</caption>
+        <thead><tr><th>Unit</th><th>Vehicle</th><th>Fuel</th><th class="num">Est. gal</th></tr></thead>
+        <tbody id="tVehicles"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- This month -->
+  <div class="section-label" id="monthLabel">This month</div>
+  <section class="stats" aria-labelledby="monthLabel">
+    <div class="stat"><div class="stat-value" id="mVeh"></div><div class="stat-label">Vehicles fueled</div></div>
+    <div class="stat"><div class="stat-value" id="mGal"></div><div class="stat-label">Gallons</div><div class="stat-note" id="mGalNote"></div></div>
+    <div class="stat"><div class="stat-value" id="mHrs"></div><div class="stat-label">Crew hours saved</div><div class="stat-note">≈ 20 min per fill (estimate)</div></div>
+    <div class="stat"><div class="stat-value alert" id="mDue"></div><div class="stat-label">Amount due</div><div class="stat-note" id="mDueNote"></div></div>
+  </section>
+
+  <!-- Lots, vehicles, fill nights (feature 1 + 2) -->
+  <div class="section-label">Lots, vehicles &amp; fill nights</div>
+  <p class="meta" style="margin-top:-6px">Tap a day to turn that fill night on or off. Changes are saved in this browser.</p>
+  <div id="lots"></div>
+  <div class="actions"><button class="btn secondary" id="addVehicleBtn">+ Add a vehicle</button><button class="btn secondary" id="skipBtn">Skip a night</button></div>
+
+  <div class="split">
+    <section>
+      <div class="section-label">Recent activity</div>
+      <ul class="activity" id="activity"></ul>
+      <p><a href="screen-3.html">See the full report &amp; invoice →</a></p>
+    </section>
+    <section>
+      <div class="section-label">This week&rsquo;s fuel cost</div>
+      <div class="prices">
+        <div class="stat"><div class="stat-value" id="pDsl"></div><div class="stat-label">Diesel / gal</div></div>
+        <div class="stat"><div class="stat-value" id="pGas"></div><div class="stat-label">Gasoline / gal</div></div>
+      </div>
+      <p class="meta" id="pNote"></p>
+      <div class="section-label">Quick actions</div>
+      <ul class="quick">
+        <li><a href="screen-3.html">Pay invoice <span id="qDue"></span></a></li>
+        <li><button type="button" data-open="addVehicleBtn">Add a vehicle <span>Truck or equipment</span></button></li>
+        <li><button type="button" data-open="skipBtn">Skip a night <span>Holiday or no work</span></button></li>
+        <li><a href="screen-2.html">Tonight&rsquo;s run sheet <span>What the driver sees</span></a></li>
+      </ul>
+    </section>
+  </div>
+  <p class="meta"><button class="btn link" id="resetBtn">Reset this page to the sample data</button></p>
 </main>
+
+<!-- Dialogs -->
+<dialog id="topoffDialog" aria-labelledby="topoffTitle">
+  <h2 id="topoffTitle">Top off everything tonight?</h2>
+  <p>Our driver fills every vehicle at every lot between 11 p.m. and 4 a.m., so they&rsquo;re all full before the storm.</p>
+  <table>
+    <thead><tr><th>Lot</th><th class="num">Vehicles</th><th class="num">Est. gal</th><th class="num">Est. fuel</th></tr></thead>
+    <tbody id="topoffRows"></tbody>
+  </table>
+  <p class="meta" style="margin-top:10px" id="topoffNote"></p>
+  <div class="actions" style="justify-content:flex-end;margin-bottom:0">
+    <button class="btn secondary" data-close>Cancel</button>
+    <button class="btn" id="topoffConfirm">Confirm top-off</button>
+  </div>
+</dialog>
+
+<dialog id="vehicleDialog" aria-labelledby="vehicleTitle">
+  <h2 id="vehicleTitle">Add a vehicle</h2>
+  <p>Trucks or equipment. We start filling it on that lot&rsquo;s next fill night.</p>
+  <form id="vehicleForm" novalidate>
+    <div class="two">
+      <div class="field"><label for="vUnit">Unit #</label><input type="text" id="vUnit" name="unit" placeholder="e.g. T-115" autocomplete="off"></div>
+      <div class="field"><label for="vFuel">Fuel type</label><select id="vFuel" name="fuel"><option>Diesel</option><option>Gasoline</option></select></div>
+    </div>
+    <div class="field"><label for="vType">Description</label><input type="text" id="vType" name="type" placeholder="e.g. Pickup + plow" autocomplete="off"></div>
+    <div class="two">
+      <div class="field"><label for="vLot">Lot</label><select id="vLot" name="lot"></select></div>
+      <div class="field"><label for="vTank">Tank size (gal)</label><input type="number" id="vTank" name="tank" min="1" max="300" inputmode="numeric" placeholder="e.g. 36"></div>
+    </div>
+    <div class="error" id="vError" role="alert"></div>
+    <div class="actions" style="justify-content:flex-end;margin-bottom:0">
+      <button type="button" class="btn secondary" data-close>Cancel</button>
+      <button class="btn">Save vehicle</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="skipDialog" aria-labelledby="skipTitle">
+  <h2 id="skipTitle">Skip a night</h2>
+  <p>Holiday, no work, or the lot is blocked? We won&rsquo;t send a driver.</p>
+  <form id="skipForm" novalidate>
+    <div class="two">
+      <div class="field"><label for="sDate">Date</label><input type="date" id="sDate" name="date"></div>
+      <div class="field"><label for="sLot">Lot</label><select id="sLot" name="lot"></select></div>
+    </div>
+    <div id="sNotice"></div>
+    <div class="error" id="sError" role="alert"></div>
+    <div class="actions" style="justify-content:flex-end;margin-bottom:0">
+      <button type="button" class="btn secondary" data-close>Cancel</button>
+      <button class="btn">Skip this night</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <footer class="container"><div class="footer">© NightFuel · Starter skeleton</div></footer>
 <script src="data.js"></script>
+<script>
+/* Screen 1 · Tonight's fills. Reads window.NIGHTFUEL from data.js (never edits that file).
+   The ops manager's changes (top-off, fill nights, skips, added vehicles) are kept in
+   this browser under STORE_KEY, so a reload keeps them. Screen 2 could read
+   `stormTopOff` from the same key to show a storm banner to the driver. */
+addEventListener("DOMContentLoaded", () => {
+  const D = window.NIGHTFUEL;
+  if (!D) { document.querySelector("main").insertAdjacentHTML("beforeend", '<p class="error">data.js did not load.</p>'); return; }
+
+  const STORE_KEY = "nightfuel.screen1";
+  const TOPOFF_SHARE = 0.8;      // assumption: a top-off adds about 80% of the tank
+  const MIN_PER_FILL = 20;       // assumption: minutes a crew spends at the pump per fill
+  // Not in data.js yet: the weather alert text. Ask Data & QA to add it if we keep it.
+  const STORM = { title: "Winter storm watch, Wed–Thu", detail: "8–12\" of snow forecast for southern NH. Want plows and loaders full before it hits?" };
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const DAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+  /* ---------- State (sample data + this browser's changes) ---------- */
+  const fresh = () => ({
+    stormTopOff: !!D.stormTopOff,
+    fillNights: Object.fromEntries(D.lots.map(l => [l.id, [...l.fillNights]])),
+    skips: [],          // { date: "YYYY-MM-DD", lotId: "l1" | "all" }
+    added: [],          // vehicles added on this page
+    log: [],            // activity added on this page, newest first
+  });
+  let S = fresh();
+  try { const saved = JSON.parse(localStorage.getItem(STORE_KEY)); if (saved) S = { ...S, ...saved }; } catch {}
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {} };
+
+  /* ---------- Helpers ---------- */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = n => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+  const gal = n => n.toLocaleString("en-US", { maximumFractionDigits: 1 });
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const vehicles = () => [...D.vehicles, ...S.added];
+  const lot = id => D.lots.find(l => l.id === id);
+  const estGal = v => Math.round(v.tankGal * TOPOFF_SHARE * 10) / 10;
+  const price = v => v.fuel === "Diesel" ? D.fuelCost.dieselPerGal : D.fuelCost.gasolinePerGal;
+  const shortDate = d => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+
+  // Tonight's fill starts at 11 p.m. Before 4 a.m. we are still inside last night's window.
+  function fillNight(now = new Date()) {
+    const d = new Date(now);
+    if (d.getHours() < 4) d.setDate(d.getDate() - 1);
+    d.setHours(23, 0, 0, 0);
+    return d;
+  }
+  const isSkipped = (lotId, d) => S.skips.some(s => s.date === iso(d) && (s.lotId === "all" || s.lotId === lotId));
+  const fillsOn = (lotId, d) => S.fillNights[lotId].includes(DAYS[d.getDay()]) && !isSkipped(lotId, d);
+
+  function plan() {
+    const n = fillNight();
+    const lots = D.lots.filter(l => S.stormTopOff ? !isSkipped(l.id, n) : fillsOn(l.id, n));
+    const ids = lots.map(l => l.id);
+    const vs = vehicles().filter(v => ids.includes(v.lotId));
+    return { lots, vs, gallons: vs.reduce((a, v) => a + estGal(v), 0) };
+  }
+  function topoffQuote() {
+    const n = fillNight();
+    const vs = vehicles().filter(v => !isSkipped(v.lotId, n));
+    return { vs, gallons: vs.reduce((a, v) => a + estGal(v), 0), cost: vs.reduce((a, v) => a + estGal(v) * price(v), 0) };
+  }
+  function nextFill(lotId) {
+    const n = fillNight();
+    for (let i = 1; i <= 14; i++) { const d = new Date(n); d.setDate(n.getDate() + i); if (fillsOn(lotId, d)) return shortDate(d); }
+    return "none scheduled";
+  }
+
+  /* ---------- Render ---------- */
+  function renderDateline() {
+    const now = new Date(), h = now.getHours();
+    const hello = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+    $("dateline").innerHTML = `<b>${now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</b> · ${hello}. Here&rsquo;s tonight at ${esc(D.customer.name)}${D.customer.name.endsWith(".") ? "" : "."}`;
+  }
+
+  function renderBulletin() {
+    const q = topoffQuote();
+    $("bulletin").classList.toggle("is-set", S.stormTopOff);
+    $("bulletinLabel").textContent = S.stormTopOff ? "✓ You're all set" : "Weather bulletin";
+    $("bulletinText").innerHTML = S.stormTopOff
+      ? `All ${q.vs.length} vehicles will be topped off tonight (≈ ${gal(Math.round(q.gallons))} gal) and full by 6 a.m.`
+      : `<b>${esc(STORM.title)}.</b> ${esc(STORM.detail)}`;
+    document.querySelectorAll("[data-topoff]").forEach(b => {
+      b.textContent = S.stormTopOff ? "Undo top-off" : "Top off everything tonight";
+      b.classList.toggle("secondary", S.stormTopOff);
+    });
+  }
+
+  function renderTonight() {
+    const p = plan();
+    $("tCount").textContent = p.vs.length ? `${p.vs.length} vehicle${p.vs.length > 1 ? "s" : ""}` : "No fills";
+    $("tLots").textContent = p.lots.length ? p.lots.map(l => l.name).join(" + ") : "—";
+    $("tGal").textContent = p.vs.length ? `≈ ${gal(Math.round(p.gallons))} gal` : "—";
+    $("tReport").textContent = `${D.fillReport.sentAt} to ${D.customer.reportEmail}`;
+    $("tVehicles").innerHTML = p.vs.length
+      ? p.vs.map(v => `<tr><td class="unit">${esc(v.unit)}</td><td>${esc(v.type)}<div class="meta">${esc(lot(v.lotId).name)}</div></td>
+          <td><span class="tag ${v.fuel === "Diesel" ? "diesel" : "gas"}">${v.fuel === "Diesel" ? "Diesel" : "Gas"}</span></td><td class="num">${gal(estGal(v))}</td></tr>`).join("")
+      : `<tr><td colspan="4" class="meta">Nothing scheduled tonight. Next fills: ${D.lots.map(l => `${esc(l.name)} ${nextFill(l.id)}`).join(" · ")}</td></tr>`;
+
+    // Countdown + progress through tonight's window
+    const now = new Date(), start = fillNight(now);
+    const end = new Date(start); end.setHours(start.getHours() + 5);      // 4 a.m.
+    const report = new Date(start); report.setHours(start.getHours() + 7); // 6 a.m.
+    let stage = 0, text;
+    if (!p.vs.length) text = "";
+    else if (now < start) { const m = Math.round((start - now) / 60000); text = `Driver arrives in ${Math.floor(m / 60)}h ${m % 60}m`; }
+    else if (now < end) { stage = 1; text = "Driver is filling now"; }
+    else if (now < report) { stage = 2; text = "All done · report at 6:00 a.m."; }
+    else { stage = 3; text = "Report emailed"; }
+    $("tCountdown").textContent = text;
+    document.querySelectorAll(".steps span").forEach((s, i) => s.className = !p.vs.length ? "" : i < stage ? "done" : i === stage ? "now" : "");
+  }
+
+  function renderMonth() {
+    const inv = D.invoice, first = new Date(`${inv.month.split(" ")[0]} 1, ${inv.month.split(" ")[1]}`);
+    let fills = 0;  // scheduled fills in the invoice month, from each lot's fill nights
+    for (let d = new Date(first); d.getMonth() === first.getMonth(); d.setDate(d.getDate() + 1))
+      D.lots.forEach(l => { if (l.fillNights.includes(DAYS[d.getDay()])) fills += D.vehicles.filter(v => v.lotId === l.id).length; });
+    $("monthLabel").textContent = `This month · ${inv.month}`;
+    $("mVeh").textContent = `${inv.vehicles} / ${D.vehicles.length}`;
+    $("mGal").textContent = gal(inv.gallons);
+    $("mGalNote").textContent = `${money(inv.fuelCost)} of fuel at our cost`;
+    $("mHrs").textContent = Math.round(fills * MIN_PER_FILL / 60);
+    $("mDue").textContent = money(inv.total);
+    $("mDueNote").textContent = `${inv.status} · includes ${money(inv.serviceFee)} service`;
+    $("qDue").textContent = `${money(inv.total)} · ${inv.status.toLowerCase()}`;
+  }
+
+  function renderLots() {
+    const n = fillNight(), today = DAYS[n.getDay()];
+    $("lots").innerHTML = D.lots.map(l => {
+      const vs = vehicles().filter(v => v.lotId === l.id);
+      const skipped = isSkipped(l.id, n), sched = S.fillNights[l.id].includes(today);
+      const tag = S.stormTopOff && !skipped ? `<span class="tag topoff">Top-off tonight</span>`
+        : skipped ? `<span class="tag skip">Skipped tonight</span>`
+        : sched ? `<span class="tag tonight">Tonight</span>` : `<span class="tag">Not tonight</span>`;
+      const days = WEEK.map(d => `<button type="button" class="day ${d === today ? "today" : ""}" data-lot="${l.id}" data-day="${d}"
+          aria-pressed="${S.fillNights[l.id].includes(d)}" aria-label="${esc(l.name)} ${d}">${d}</button>`).join("");
+      return `<article class="lot">
+        <div class="lot-head"><h3>${esc(l.name)}</h3>${tag}</div>
+        <div class="lot-meta">${esc(l.address)} · <span class="gate-code">Gate ${esc(l.gateCode)}</span> · ${vs.length} vehicles · next fill ${nextFill(l.id)}</div>
+        <div class="days" role="group" aria-label="Fill nights for ${esc(l.name)}">${days}</div>
+        <table><thead><tr><th>Unit</th><th>Vehicle</th><th>Fuel</th><th class="num">Tank</th></tr></thead><tbody>
+          ${vs.map(v => `<tr><td class="unit">${esc(v.unit)}</td><td>${esc(v.type)}</td><td><span class="tag ${v.fuel === "Diesel" ? "diesel" : "gas"}">${v.fuel === "Diesel" ? "Diesel" : "Gas"}</span></td><td class="num">${v.tankGal} gal</td></tr>`).join("")}
+        </tbody></table>
+      </article>`;
+    }).join("");
+  }
+
+  function renderActivity(flash) {
+    const r = D.runSheet, skip = r.stops.flatMap(s => s.fills).filter(f => f.skipped);
+    const base = [
+      { when: "This morning", title: `${D.fillReport.filled} of ${D.fillReport.filled + D.fillReport.skipped} vehicles filled, ${gal(D.fillReport.totalGallons)} gal`,
+        sub: `${skip.map(f => `${f.unit} skipped: ${f.skipped.toLowerCase()}`).join(" · ")} · Report emailed ${D.fillReport.sentAt}` },
+      { when: "Invoice", title: `${D.invoice.month} invoice ready: ${money(D.invoice.total)}`, sub: `${D.invoice.status} · pay by ${D.invoice.payBy.join(" or ")}` },
+    ];
+    const items = [...S.log, ...base].slice(0, 5);
+    $("activity").innerHTML = items.map((a, i) => `<li class="${flash && i === 0 ? "fresh" : ""}"><span class="when">${esc(a.when)}</span><b>${esc(a.title)}</b><span class="meta">${esc(a.sub)}</span></li>`).join("");
+  }
+
+  function renderPrices() {
+    $("pDsl").textContent = money(D.fuelCost.dieselPerGal);
+    $("pGas").textContent = money(D.fuelCost.gasolinePerGal);
+    const wk = new Date(D.fuelCost.weekOf + "T12:00");
+    $("pNote").textContent = `Week of ${wk.toLocaleDateString("en-US", { month: "short", day: "numeric" })}. You pay what we pay for fuel, plus $${D.invoice.perVehicleFee} per vehicle per month. No delivery fees.`;
+  }
+
+  const render = flash => { renderDateline(); renderBulletin(); renderTonight(); renderMonth(); renderLots(); renderActivity(flash); renderPrices(); };
+  const log = (title, sub) => { S.log.unshift({ when: new Date().toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }), title, sub }); S.log = S.log.slice(0, 10); save(); render(true); };
+
+  let timer;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(timer); timer = setTimeout(() => t.classList.remove("show"), 3200); }
+
+  /* ---------- Dialogs ---------- */
+  document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => {
+    if (e.target === d || e.target.closest("[data-close]")) d.close();   // backdrop or Cancel
+  }));
+  document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => $(b.dataset.open).click()));
+
+  // Top off everything tonight (both buttons share one state)
+  document.querySelectorAll("[data-topoff]").forEach(b => b.addEventListener("click", () => {
+    if (S.stormTopOff) { S.stormTopOff = false; log("Storm top-off canceled", "Back to the regular fill schedule tonight"); toast("Top-off canceled. Tonight is back to the regular schedule."); return; }
+    const q = topoffQuote();
+    $("topoffRows").innerHTML = D.lots.map(l => {
+      const vs = q.vs.filter(v => v.lotId === l.id);
+      return vs.length ? `<tr><td>${esc(l.name)}</td><td class="num">${vs.length}</td><td class="num">${gal(Math.round(vs.reduce((a, v) => a + estGal(v), 0)))}</td><td class="num">${money(vs.reduce((a, v) => a + estGal(v) * price(v), 0))}</td></tr>` : "";
+    }).join("") + `<tr><td><b>Total</b></td><td class="num"><b>${q.vs.length}</b></td><td class="num"><b>≈ ${gal(Math.round(q.gallons))}</b></td><td class="num"><b>≈ ${money(q.cost)}</b></td></tr>`;
+    $("topoffNote").textContent = `Estimate assumes each tank takes about ${TOPOFF_SHARE * 100}% of its size. Billed at this week's cost (diesel ${money(D.fuelCost.dieselPerGal)}, gas ${money(D.fuelCost.gasolinePerGal)}). No extra fee. You can undo it from this page.`;
+    $("topoffDialog").showModal();
+  }));
+  $("topoffConfirm").addEventListener("click", () => {
+    const q = topoffQuote();
+    S.stormTopOff = true; $("topoffDialog").close();
+    log("Storm top-off scheduled for tonight", `${q.vs.length} vehicles · ≈ ${gal(Math.round(q.gallons))} gal · ≈ ${money(q.cost)}`);
+    toast(`Done. All ${q.vs.length} vehicles will be full by 6 a.m.`);
+  });
+
+  // Fill-night toggles
+  $("lots").addEventListener("click", e => {
+    const b = e.target.closest(".day"); if (!b) return;
+    const list = S.fillNights[b.dataset.lot], d = b.dataset.day, on = list.includes(d);
+    if (on && list.length === 1) { toast("Each lot needs at least one fill night. Use Skip a night for a one-off."); return; }
+    S.fillNights[b.dataset.lot] = on ? list.filter(x => x !== d) : WEEK.filter(x => x === d || list.includes(x));
+    const name = lot(b.dataset.lot).name;
+    log(`${name}: ${d} fills ${on ? "turned off" : "turned on"}`, `Now fills ${S.fillNights[b.dataset.lot].join(", ")}`);
+    toast(`${name} now fills ${S.fillNights[b.dataset.lot].join(", ")}.`);
+  });
+
+  // Add a vehicle
+  $("vLot").innerHTML = $("sLot").innerHTML = "";
+  D.lots.forEach(l => $("vLot").add(new Option(l.name, l.id)));
+  $("sLot").add(new Option("All lots", "all"));
+  D.lots.forEach(l => $("sLot").add(new Option(l.name, l.id)));
+  $("addVehicleBtn").addEventListener("click", () => { $("vehicleForm").reset(); $("vError").textContent = ""; document.querySelectorAll("#vehicleForm [aria-invalid]").forEach(i => i.removeAttribute("aria-invalid")); $("vehicleDialog").showModal(); $("vUnit").focus(); });
+  $("vehicleForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target, unit = f.unit.value.trim().toUpperCase(), type = f.type.value.trim(), tank = Number(f.tank.value);
+    [f.unit, f.type, f.tank].forEach(i => i.removeAttribute("aria-invalid"));
+    const bad = (input, msg) => { input.setAttribute("aria-invalid", "true"); input.focus(); $("vError").textContent = msg; };
+    if (!unit) return bad(f.unit, "Enter a unit number.");
+    if (vehicles().some(v => v.unit === unit)) return bad(f.unit, `${unit} is already on your account.`);
+    if (!type) return bad(f.type, "Add a short description.");
+    if (!(tank > 0 && tank <= 300)) return bad(f.tank, "Tank size should be between 1 and 300 gallons.");
+    S.added.push({ unit, lotId: f.lot.value, type, fuel: f.fuel.value, tankGal: tank });
+    $("vehicleDialog").close();
+    const name = lot(f.lot.value).name;
+    log(`${unit} added to ${name}`, `${type} · ${f.fuel.value} · ${tank} gal tank`);
+    toast(`${unit} saved. It'll be filled at ${name} on ${nextFill(f.lot.value)}.`);
+  });
+
+  // Skip a night
+  function skipNotice() {
+    const f = $("skipForm"); if (!f.date.value) { $("sNotice").innerHTML = ""; return; }
+    const d = new Date(f.date.value + "T23:00");
+    const lots = f.lot.value === "all" ? D.lots : [lot(f.lot.value)];
+    const any = lots.some(l => S.fillNights[l.id].includes(DAYS[d.getDay()]));
+    const who = f.lot.value === "all" ? "No lot is" : `${esc(lots[0].name)} isn't`;
+    $("sNotice").innerHTML = any ? "" : `<div class="notice">Heads up: ${who} scheduled on ${DAY_FULL[d.getDay()]}s, so there's nothing to skip. You can still save it.</div>`;
+  }
+  $("skipBtn").addEventListener("click", () => {
+    const f = $("skipForm"), min = iso(fillNight());
+    f.reset(); f.date.min = min; f.date.value = min; $("sError").textContent = ""; f.date.removeAttribute("aria-invalid");
+    skipNotice(); $("skipDialog").showModal(); f.date.focus();
+  });
+  $("sDate").addEventListener("change", skipNotice);
+  $("sLot").addEventListener("change", skipNotice);
+  $("skipForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.date.value || f.date.value < iso(fillNight())) { f.date.setAttribute("aria-invalid", "true"); $("sError").textContent = "Pick tonight or a future date."; return; }
+    if (S.skips.some(s => s.date === f.date.value && (s.lotId === "all" || s.lotId === f.lot.value))) { $("sError").textContent = "That night is already skipped."; return; }
+    S.skips.push({ date: f.date.value, lotId: f.lot.value });
+    $("skipDialog").close();
+    const label = shortDate(new Date(f.date.value + "T12:00")), where = f.lot.value === "all" ? "all lots" : lot(f.lot.value).name;
+    log(`Skip scheduled: ${label}`, `${where} · no driver that night`);
+    toast(`We'll skip ${label}${f.lot.value === "all" ? "" : ` at ${where}`}.`);
+  });
+
+  // Reset
+  $("resetBtn").addEventListener("click", () => {
+    if (!confirm("Clear your changes on this page and go back to the sample data?")) return;
+    S = fresh(); try { localStorage.removeItem(STORE_KEY); } catch {}
+    render(); toast("Back to the sample data.");
+  });
+
+  render();
+  setInterval(() => { renderDateline(); renderTonight(); }, 30000);
+});
+</script>
 </body>
 </html>
