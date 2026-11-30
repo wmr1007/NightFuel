@@ -59,7 +59,7 @@ Owner: Ryan Bushnell (Screen owner B) · File: `screen-2.html`
 9. ✅ **Run complete** summary and link to Screen 3.
 10. ✅ **Save on the phone,** so a reload or dead screen doesn't lose entries, plus the reset link.
 11. ✅ **Test at phone size:** full flow, over-tank warning, reload keeps entries, no sideways scrolling, no console errors.
-12. ⬜ **Team review:** open a PR into `main` and get the Integrator's OK. The Screen 2 styles are already on `main`.
+12. ⬜ **Team review:** open a PR into `main` and get the Integrator's OK. The page carries its own styles, because `styles.css` on `main` is now base look only.
 
 ---
 
