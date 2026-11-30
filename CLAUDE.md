@@ -1,7 +1,8 @@
 # NightFuel — team web app
 
 ## Product
-NightFuel helps people up late find and order food and drinks from spots that are still open near them.
+NightFuel fuels service companies' trucks and equipment overnight at their own lot, so crews roll out at 6 a.m. already fueled and nobody is paid to stand at a gas pump.
+Customers: southern NH landscaping, snow removal and cleaning companies (10–100 vehicles at one lot). Billing: fuel at our cost + $40 per vehicle per month.
 <!-- TODO: replace with the one-sentence summary from our PRD. -->
 
 ## Files and owners
@@ -14,9 +15,9 @@ NightFuel helps people up late find and order food and drinks from spots that ar
 | `data.js`         | Sample records (`window.NIGHTFUEL`)    | Data & QA          |
 | `notes/`          | Your notes and plan                    | Everyone           |
 | `landing.html`    | Public landing page                    | Landing page owner |
-| `screen-1.html`   | Screen 1: signed-in home screen        | Screen owner A     |
-| `screen-2.html`   | Screen 2: company list + map           | Screen owner B     |
-| `screen-3.html`   | Screen 3: settings and payment methods | Screen owner C     |
+| `screen-1.html`   | Screen 1: tonight's fills (ops manager)| Screen owner A     |
+| `screen-2.html`   | Screen 2: driver run sheet (phone)     | Screen owner B     |
+| `screen-3.html`   | Screen 3: 6 a.m. report + invoice      | Screen owner C     |
 
 ## Rules
 1. Plain HTML, CSS and JavaScript only. No frameworks, no libraries, no build step.
