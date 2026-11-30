@@ -13,15 +13,15 @@
 <header class="container">
   <div class="masthead">
     <a class="logo" href="index.html">Night<span>Fuel</span></a>
-    <div class="tagline">Late-night food, delivered</div>
+    <div class="tagline">Trucks fueled overnight, ready by 6 a.m.</div>
   </div>
   <!-- NAV BAR: keep identical on every page (only aria-current changes) -->
   <nav class="nav" aria-label="Main">
     <a href="index.html" aria-current="page">Home</a>
     <a href="landing.html">Landing</a>
-    <a href="screen-1.html">Home screen</a>
-    <a href="screen-2.html">Companies &amp; map</a>
-    <a href="screen-3.html">Settings &amp; payments</a>
+    <a href="screen-1.html">Tonight&rsquo;s fills</a>
+    <a href="screen-2.html">Driver run sheet</a>
+    <a href="screen-3.html">Report &amp; invoice</a>
   </nav>
 </header>
 
@@ -29,15 +29,15 @@
   <div class="kicker">Team web app</div>
   <h1>NightFuel</h1>
   <p class="owner">Owner: Integrator</p>
-  <p class="lede">Starter skeleton for the NightFuel web app. Each page below has one owner — see CLAUDE.md for the rules.</p>
+  <p class="lede">Starter skeleton for the NightFuel web app: overnight fueling for service-company fleets. Each page below has one owner — see CLAUDE.md for the rules.</p>
   <div class="section-label">Pages</div>
   <div class="columns">
-    <div><h3><a href="landing.html">Landing</a></h3><p class="meta">Public marketing page</p></div>
-    <div><h3><a href="screen-1.html">Home screen</a></h3><p class="meta">Signed-in home</p></div>
-    <div><h3><a href="screen-2.html">Companies &amp; map</a></h3><p class="meta">Browse spots on a map</p></div>
+    <div><h3><a href="landing.html">Landing</a></h3><p class="meta">Public page for fleet owners</p></div>
+    <div><h3><a href="screen-1.html">Tonight&rsquo;s fills</a></h3><p class="meta">Screen 1 · Ops manager: lots, vehicles, fill nights</p></div>
+    <div><h3><a href="screen-2.html">Driver run sheet</a></h3><p class="meta">Screen 2 · Driver: stops, gallons, skips</p></div>
   </div>
   <div class="columns" style="margin-top:16px">
-    <div><h3><a href="screen-3.html">Settings &amp; payments</a></h3><p class="meta">Account and payment methods</p></div>
+    <div><h3><a href="screen-3.html">Report &amp; invoice</a></h3><p class="meta">Screen 3 · 6 a.m. report and monthly bill</p></div>
   </div>
   <div class="section-label">Sample data check</div>
   <p class="meta" id="data-check">Loading data.js…</p>
@@ -45,7 +45,7 @@
     addEventListener("DOMContentLoaded", () => {
       const d = window.NIGHTFUEL;
       document.getElementById("data-check").textContent = d
-        ? `data.js loaded: ${d.companies.length} companies, ${d.orders.length} orders, ${d.paymentMethods.length} payment methods.`
+        ? `data.js loaded: ${d.lots.length} lots, ${d.vehicles.length} vehicles, ${d.runSheet.stops.length} stops tonight.`
         : "data.js did not load.";
     });
   </script>
