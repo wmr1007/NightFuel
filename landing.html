@@ -4,10 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Every truck full by 6 a.m. · NightFuel</title>
+<meta name="description" content="NightFuel fuels your trucks and equipment overnight at your own lot, so crews roll out at 6 a.m. already fueled. Fuel at our cost plus $40 per vehicle per month.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Playfair+Display:wght@900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap">
 <link rel="stylesheet" href="styles.css">
+<style>
+  /* Landing-only layout. Everything else comes from styles.css. */
+  .hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: start; }
+  .hero h1 { font-family: var(--serif-display); font-weight: 900; font-size: clamp(40px, 7vw, 72px); line-height: 1; }
+  .hero .lede { margin: 18px 0 0; }
+  .hero-aside { border-left: 1px solid var(--rule); padding-left: 24px; }
+  .step-num { font-family: var(--serif-display); font-weight: 900; font-size: 40px; line-height: 1; color: var(--red); }
+  .columns h3 { margin: 6px 0 6px; }
+  .columns p { margin: 0; color: var(--ink-soft); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  .calc-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+  .fine { font-family: var(--sans); font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .faq details { border-bottom: 1px solid var(--rule); padding: 12px 0; }
+  .faq summary { cursor: pointer; font-weight: 700; }
+  .faq details p { margin: 8px 0 0; color: var(--ink-soft); max-width: 680px; }
+  .pilot { border: 1px solid var(--ink); border-left: 6px solid var(--red); padding: 20px; }
+  .pilot-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+  .pilot-form .full { grid-column: 1 / -1; }
+  .thanks { display: none; }
+  .pilot.is-sent .thanks { display: block; }
+  .pilot.is-sent form { display: none; }
+  @media (max-width: 760px) {
+    .hero, .split, .pilot-form, .calc-inputs { grid-template-columns: 1fr; }
+    .hero-aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 16px; }
+  }
+</style>
 </head>
 <body>
 <header class="container">
@@ -26,15 +53,294 @@
 </header>
 
 <main class="container">
-  <div class="kicker">Landing</div>
-  <h1>Every truck full by 6 a.m.</h1>
-  <p class="owner">Owner: Landing page owner</p>
-  <p class="lede">We fuel your trucks and equipment overnight at your lot, so crews roll out on time and you never pay a crew to stand at a gas pump. One monthly bill: fuel at our cost plus $40 per vehicle.</p>
-  <p><a class="btn" href="#">Book a pilot</a> <a class="btn secondary" href="#">How it works</a></p>
-  <div class="placeholder">Landing page sections go here.</div>
+
+  <!-- ===== Hero ===== -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <div class="kicker">Overnight fleet fueling · Southern New Hampshire</div>
+      <h1 id="hero-title">Every truck full by 6&nbsp;a.m.</h1>
+      <p class="lede">We fuel your trucks and equipment overnight at your own lot, so crews roll out on time and you never pay a crew to stand at a gas pump. One monthly bill: fuel at our cost plus $40 per vehicle.</p>
+      <div class="actions">
+        <a class="btn large" href="#pilot">Book a pilot</a>
+        <a class="btn secondary large" href="#how">How it works</a>
+      </div>
+    </div>
+    <aside class="hero-aside" aria-label="Built for">
+      <div class="label">Built for</div>
+      <p>Landscaping, snow removal and cleaning companies with <strong>10&ndash;100 vehicles</strong> parked at one lot overnight.</p>
+      <div class="label">You get</div>
+      <p style="margin-bottom:0">A full tank on every truck, mower and skid steer, and an emailed report at 6&nbsp;a.m. showing exactly what was filled.</p>
+    </aside>
+  </section>
+
+  <div class="stats" aria-label="NightFuel at a glance">
+    <div class="stat"><div class="stat-value">6 a.m.</div><div class="stat-label">Fill report in your inbox</div></div>
+    <div class="stat"><div class="stat-value">$40</div><div class="stat-label">Per vehicle, per month</div></div>
+    <div class="stat"><div class="stat-value">$0</div><div class="stat-label">Markup on fuel</div></div>
+    <div class="stat"><div class="stat-value">0</div><div class="stat-label">Paid hours at the pump</div></div>
+  </div>
+
+  <!-- ===== How it works ===== -->
+  <section id="how" aria-labelledby="how-title">
+    <h2 class="section-label" id="how-title">How it works</h2>
+    <div class="columns">
+      <div>
+        <div class="step-num">1</div>
+        <h3>Tell us about your lot</h3>
+        <p>Give us the address, the gate code and the vehicles parked there. Pick your fill nights: say, Monday, Wednesday and Friday.</p>
+      </div>
+      <div>
+        <div class="step-num">2</div>
+        <h3>We fill overnight</h3>
+        <p>Our driver works through the lot after your crews go home and logs the gallons for every unit. Storm coming? Flip on <em>Top off everything tonight</em>.</p>
+      </div>
+      <div>
+        <div class="step-num">3</div>
+        <h3>Roll out at 6 a.m.</h3>
+        <p>A fill report lands in your inbox at 6&nbsp;a.m.: what was filled, what was skipped and why. One invoice at the end of the month.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Sample report (from data.js) ===== -->
+  <section aria-labelledby="report-title">
+    <h2 class="section-label" id="report-title">What lands in your inbox</h2>
+    <div class="split">
+      <div>
+        <p class="meta" id="report-meta">Sample 6 a.m. fill report</p>
+        <div class="stats" id="report-stats"></div>
+        <div class="table-wrap">
+          <table class="table" id="report-table">
+            <caption>Sample report from a pilot customer. Units, gallons and skip reasons as logged by the driver.</caption>
+            <thead><tr><th>Unit</th><th>Lot</th><th>Fuel</th><th class="num">Gallons</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <p>Nothing to chase. If a truck couldn&rsquo;t be reached, it shows up in the morning report with the reason, so your ops manager knows before the crew leaves the yard.</p>
+        <p>Your office manager gets one monthly invoice: gallons at our cost (we post our fuel cost each week) plus the flat per-vehicle fee. Pay by card or ACH, and export it to QuickBooks as a CSV.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Pricing + calculator ===== -->
+  <section id="pricing" aria-labelledby="pricing-title">
+    <h2 class="section-label" id="pricing-title">Pricing</h2>
+    <div class="split">
+      <div>
+        <p class="lede" style="margin-top:0">Fuel at our cost, plus <strong>$40 per vehicle per month</strong>. No delivery fees, no contracts to decode.</p>
+        <p class="meta">Estimate your month. Change any number.</p>
+        <form class="calc-inputs" id="calc" onsubmit="return false">
+          <div class="field">
+            <label for="c-vehicles">Vehicles</label>
+            <input type="number" id="c-vehicles" min="1" max="500" step="1" value="25" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="c-gallons">Gallons per vehicle per week</label>
+            <input type="number" id="c-gallons" min="0" step="1" value="30" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="c-price">Fuel cost per gallon ($)</label>
+            <input type="number" id="c-price" min="0" step="0.01" value="3.30" inputmode="decimal">
+            <span class="hint" id="c-price-hint">Our posted cost this week.</span>
+          </div>
+          <div class="field">
+            <label for="c-minutes">Crew minutes per pump stop</label>
+            <input type="number" id="c-minutes" min="0" step="1" value="20" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="c-stops">Pump stops per vehicle per week</label>
+            <input type="number" id="c-stops" min="0" step="1" value="2" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="c-wage">Crew cost per hour ($)</label>
+            <input type="number" id="c-wage" min="0" step="1" value="28" inputmode="decimal">
+          </div>
+        </form>
+      </div>
+
+      <div class="invoice" aria-live="polite">
+        <div class="invoice-head"><h2>Your estimated month</h2><span class="tag">Estimate</span></div>
+        <div class="invoice-row"><span>Fuel at our cost<small id="o-gal"></small></span><span class="num" id="o-fuel"></span></div>
+        <div class="invoice-row"><span>NightFuel service<small id="o-veh"></small></span><span class="num" id="o-fee"></span></div>
+        <div class="invoice-total"><span>Monthly bill</span><span class="num" id="o-total"></span></div>
+        <div class="invoice-row" style="border-bottom:0; margin-top:10px">
+          <span>Crew time you stop paying for<small id="o-hours"></small></span>
+          <span class="num" id="o-saved" style="color:var(--red); font-weight:700"></span>
+        </div>
+        <p class="fine">Estimate only, based on a 4.33-week month. Your real bill uses the gallons we log and our posted fuel cost for that week.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section class="faq" aria-labelledby="faq-title">
+    <h2 class="section-label" id="faq-title">Questions owners ask</h2>
+    <details>
+      <summary>Does someone from our company need to be there?</summary>
+      <p>No. You give us the gate code once. Our driver lets themselves in on your fill nights and logs every vehicle on a run sheet.</p>
+    </details>
+    <details>
+      <summary>What if a truck is blocked in or locked?</summary>
+      <p>The driver skips it and notes why. It shows up as &ldquo;skipped&rdquo; on your 6&nbsp;a.m. report, so nothing gets missed quietly.</p>
+    </details>
+    <details>
+      <summary>How do you price the fuel?</summary>
+      <p>At our cost. We post our gasoline and diesel cost each week, and your invoice shows the gallons and the price used. The only thing we add is the flat $40 per vehicle per month.</p>
+    </details>
+    <details>
+      <summary>Big storm tomorrow. Can you top everything off?</summary>
+      <p>Yes. Turn on <em>Top off everything tonight</em> and we fill every vehicle at your lot that night, even if it isn&rsquo;t one of your usual fill nights.</p>
+    </details>
+    <details>
+      <summary>Do you fuel equipment, not just trucks?</summary>
+      <p>Yes: plow trucks, dump trucks, box trucks, skid steers and mowers, gasoline or diesel. If it&rsquo;s parked at your lot overnight, we can fill it.</p>
+    </details>
+    <details>
+      <summary>How do we pay?</summary>
+      <p>One invoice a month, paid by card or ACH. You can export it to QuickBooks as a CSV.</p>
+    </details>
+  </section>
+
+  <!-- ===== Pilot sign-up ===== -->
+  <section id="pilot" aria-labelledby="pilot-title">
+    <h2 class="section-label" id="pilot-title">Book a pilot</h2>
+    <div class="pilot" id="pilot-box">
+      <form id="pilot-form" novalidate>
+        <p style="margin-top:0">Try NightFuel at one lot. Tell us a little about your fleet and we&rsquo;ll set up your first fill night.</p>
+        <div class="pilot-form">
+          <div class="field">
+            <label for="p-company">Company name</label>
+            <input type="text" id="p-company" name="company" autocomplete="organization" required>
+          </div>
+          <div class="field">
+            <label for="p-name">Your name</label>
+            <input type="text" id="p-name" name="name" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="p-email">Work email</label>
+            <input type="email" id="p-email" name="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="p-town">Town where your lot is</label>
+            <input type="text" id="p-town" name="town" placeholder="e.g. Nashua, NH" required>
+          </div>
+          <div class="field">
+            <label for="p-vehicles">Vehicles at that lot</label>
+            <input type="number" id="p-vehicles" name="vehicles" min="1" step="1" inputmode="numeric" required>
+          </div>
+          <div class="field">
+            <label for="p-type">Your business</label>
+            <select id="p-type" name="type">
+              <option>Landscaping</option>
+              <option>Snow removal</option>
+              <option>Cleaning</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <p class="error" id="p-error" role="alert"></p>
+        <div class="actions" style="margin-bottom:0">
+          <button class="btn large" type="submit">Book a pilot</button>
+          <span class="meta">We&rsquo;ll reply within one business day.</span>
+        </div>
+      </form>
+      <div class="thanks" role="status">
+        <h3>Thanks. We&rsquo;ve got your request.</h3>
+        <p id="thanks-text" style="margin-bottom:0"></p>
+      </div>
+    </div>
+  </section>
+
 </main>
 
-<footer class="container"><div class="footer">© NightFuel · Starter skeleton</div></footer>
+<footer class="container"><div class="footer">© NightFuel · Overnight fleet fueling in southern New Hampshire</div></footer>
 <script src="data.js"></script>
+<script>
+addEventListener("DOMContentLoaded", () => {
+  const d = window.NIGHTFUEL || {};
+  const $ = (id) => document.getElementById(id);
+  const money = (n) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+  /* ---- Sample 6 a.m. report, built from data.js ---- */
+  const lots = Object.fromEntries((d.lots || []).map((l) => [l.id, l]));
+  const vehicles = Object.fromEntries((d.vehicles || []).map((v) => [v.unit, v]));
+  const r = d.fillReport;
+  if (r && d.runSheet) {
+    $("report-meta").textContent = `Sample report · sent ${r.sentAt}`;
+    $("report-stats").innerHTML = `
+      <div class="stat"><div class="stat-value">${r.filled}</div><div class="stat-label">Filled</div></div>
+      <div class="stat"><div class="stat-value${r.skipped ? " alert" : ""}">${r.skipped}</div><div class="stat-label">Skipped</div></div>
+      <div class="stat"><div class="stat-value">${r.totalGallons}</div><div class="stat-label">Gallons</div></div>`;
+    const rows = [];
+    d.runSheet.stops.forEach((stop) => stop.fills.forEach((f) => {
+      if (f.gallons == null && !f.skipped) return; // not reached yet: leave off the report
+      const v = vehicles[f.unit] || {};
+      const tr = document.createElement("tr");
+      if (f.skipped) tr.className = "is-skipped";
+      const fuel = v.fuel === "Diesel" ? '<span class="tag diesel">Diesel</span>' : '<span class="tag gas">Gas</span>';
+      tr.innerHTML = `<td class="unit"></td><td></td><td>${fuel}</td><td class="num"></td>`;
+      tr.cells[0].textContent = f.unit;
+      tr.cells[1].textContent = (lots[stop.lotId] || {}).name || "";
+      tr.cells[3].textContent = f.skipped ? `Skipped: ${f.skipped}` : f.gallons.toFixed(1);
+      rows.push(tr);
+    }));
+    $("report-table").tBodies[0].append(...rows);
+  } else {
+    $("report-table").closest("section").hidden = true;
+  }
+
+  /* ---- Pricing calculator ---- */
+  if (d.fuelCost) {
+    const avg = (d.fuelCost.gasolinePerGal + d.fuelCost.dieselPerGal) / 2;
+    $("c-price").value = avg.toFixed(2);
+    $("c-price-hint").textContent =
+      `Sample posted cost: gas $${d.fuelCost.gasolinePerGal.toFixed(2)}, diesel $${d.fuelCost.dieselPerGal.toFixed(2)}.`;
+  }
+  const fee = (d.invoice && d.invoice.perVehicleFee) || 40;
+  const WEEKS = 4.33;
+  const num = (id) => Math.max(0, parseFloat($(id).value) || 0);
+  function calc() {
+    const veh = Math.round(num("c-vehicles"));
+    const gal = veh * num("c-gallons") * WEEKS;
+    const fuel = gal * num("c-price");
+    const service = veh * fee;
+    const hours = (veh * num("c-stops") * WEEKS * num("c-minutes")) / 60;
+    $("o-gal").textContent = `${Math.round(gal).toLocaleString()} gal × $${num("c-price").toFixed(2)}`;
+    $("o-fuel").textContent = money(fuel);
+    $("o-veh").textContent = `${veh} vehicle${veh === 1 ? "" : "s"} × $${fee}`;
+    $("o-fee").textContent = money(service);
+    $("o-total").textContent = money(fuel + service);
+    $("o-hours").textContent = `About ${Math.round(hours).toLocaleString()} crew hours a month at the pump`;
+    $("o-saved").textContent = money(hours * num("c-wage"));
+  }
+  $("calc").addEventListener("input", calc);
+  calc();
+
+  /* ---- Pilot form (no backend yet: nothing is sent anywhere) ---- */
+  $("pilot-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const form = e.target;
+    let firstBad = null;
+    form.querySelectorAll("input[required]").forEach((el) => {
+      const bad = !el.checkValidity() || !el.value.trim();
+      el.setAttribute("aria-invalid", bad ? "true" : "false");
+      if (bad && !firstBad) firstBad = el;
+    });
+    if (firstBad) {
+      $("p-error").textContent = "Please fill in every field (with a valid email).";
+      firstBad.focus();
+      return;
+    }
+    $("p-error").textContent = "";
+    const company = $("p-company").value.trim();
+    const n = $("p-vehicles").value;
+    $("thanks-text").textContent =
+      `We'll email ${$("p-email").value.trim()} within one business day to set up the first fill night for ${company}'s ${n} vehicle${n === "1" ? "" : "s"} in ${$("p-town").value.trim()}.`;
+    $("pilot-box").classList.add("is-sent");
+  });
+});
+</script>
 </body>
 </html>
