@@ -8,6 +8,97 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Playfair+Display:wght@900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap">
 <link rel="stylesheet" href="styles.css">
+<style>
+/* Screen 2 styles. styles.css now holds only the base look (colors, fonts,
+   header, headings), so this page carries its own buttons, cards and form styles. */
+
+/* Buttons */
+.btn {
+  display: inline-block; font-family: var(--sans); font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--red); color: var(--red-ink); border: 1px solid var(--red);
+  border-radius: 3px; padding: 9px 14px; cursor: pointer;
+}
+.btn:hover { text-decoration: none; filter: brightness(0.92); }
+.btn.secondary { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn.link { background: transparent; color: var(--blue); border-color: transparent; padding-inline: 0; }
+.btn.block { display: block; width: 100%; text-align: center; }
+.btn.large { font-size: 14px; padding: 14px 18px; min-height: 48px; } /* phone tap target */
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
+
+/* Tags: stop status and fuel type */
+.tag {
+  display: inline-block; font-family: var(--sans); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; line-height: 1;
+  padding: 4px 6px; border: 1px solid var(--muted); border-radius: 3px; color: var(--ink-soft);
+  white-space: nowrap; vertical-align: middle;
+}
+.tag.done   { border-color: var(--ink); color: var(--ink); }
+.tag.next   { border-color: var(--blue); color: var(--blue); }
+.tag.diesel { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.tag.gas    { border-color: var(--ink); color: var(--ink); }
+
+.gate-code {
+  font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums; background: var(--tint); border: 1px solid var(--rule);
+  border-radius: 3px; padding: 3px 7px; white-space: nowrap;
+}
+.gate-code::before { content: "Gate "; font-weight: 400; letter-spacing: 0.04em; color: var(--muted); }
+
+/* Progress stats */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); margin: 8px 0 20px; }
+.stat { padding: 10px 10px 12px; border-left: 1px solid var(--rule); }
+.stat:first-child { padding-left: 0; border-left: 0; }
+.stat-value { font-family: var(--serif-display); font-weight: 900; font-size: 30px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.stat-value.alert { color: var(--red); }
+.stat-label { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+/* Phone layout and stop cards */
+.phone { max-width: 440px; margin: 0 auto; }
+.notice {
+  font-family: var(--sans); font-size: 12px; color: var(--ink-soft);
+  background: var(--tint); border: 1px solid var(--rule); border-radius: 3px; padding: 8px 10px; margin: 0 0 14px;
+}
+.notice.offline::before { content: "● "; color: var(--red); }
+.stop { border: 1px solid var(--ink); border-radius: 3px; padding: 14px; margin: 0 0 16px; }
+.stop.is-done { border-color: var(--rule); }
+.stop.is-done .stop-body { display: none; }
+.stop-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.stop-head h2 { font-size: 20px; }
+.stop-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0 12px; font-family: var(--sans); font-size: 13px; }
+.stop-meta a { font-weight: 700; }
+
+/* One vehicle: unit + type | gallons, then skip controls */
+.fill-row {
+  display: grid; grid-template-columns: 1fr 110px; gap: 6px 10px; align-items: center;
+  border-top: 1px solid var(--rule); padding: 10px 0;
+}
+.fill-row .unit { font-family: var(--sans); font-weight: 700; font-size: 15px; }
+.fill-row .unit small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.fill-row input[type="number"] { text-align: right; }
+.fill-row .skip { grid-column: 1 / -1; }
+.fill-row.is-skipped .unit { color: var(--muted); text-decoration: line-through; }
+.fill-row.is-logged input[type="number"] { border-color: var(--ink); font-weight: 700; }
+
+/* Form fields */
+.field { display: grid; gap: 4px; margin: 10px 0; }
+.field label { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+input[type="text"], input[type="number"], select {
+  font: inherit; font-family: var(--sans); font-size: 16px; /* 16px stops iOS zoom */
+  color: var(--ink); background: var(--paper);
+  border: 1px solid var(--muted); border-radius: 3px; padding: 9px 10px; width: 100%; max-width: 100%;
+}
+input:focus-visible, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+input[type="number"] { font-variant-numeric: tabular-nums; }
+input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--red); }
+.error { font-family: var(--sans); font-size: 12px; color: var(--red); }
+
+/* Footer */
+.footer {
+  margin-top: 56px; border-top: 2px solid var(--ink); padding: 14px 0 40px;
+  font-family: var(--sans); font-size: 12px; color: var(--muted);
+}
+</style>
 </head>
 <body>
 <header class="container">
@@ -26,13 +117,275 @@
 </header>
 
 <main class="container">
-  <div class="kicker">Screen 2 · Driver (phone)</div>
-  <h1>Driver run sheet</h1>
-  <p class="owner">Owner: Screen owner B</p>
-  <div class="placeholder">Tonight&rsquo;s stops with map link and gate code; log gallons per vehicle or mark it skipped with a reason, then Finish stop (feature 3). Sample data: <code>NIGHTFUEL.runSheet</code>, <code>NIGHTFUEL.lots</code>.</div>
+  <div class="phone">
+    <div class="kicker">Screen 2 · Driver (phone)</div>
+    <h1>Driver run sheet</h1>
+    <p class="owner">Owner: Screen owner B</p>
+
+    <p class="meta" id="sheet-info"></p>
+    <div class="stats" id="stats" aria-live="polite"></div>
+    <p class="notice" id="save-notice">Entries save on this phone as you type.</p>
+
+    <div id="stops"></div>
+    <div id="complete"></div>
+
+    <div class="actions">
+      <button type="button" class="btn link" id="reset">Clear my entries and start over</button>
+    </div>
+  </div>
 </main>
 
 <footer class="container"><div class="footer">© NightFuel · Starter skeleton</div></footer>
 <script src="data.js"></script>
+<script>
+(function () {
+  var D = window.NIGHTFUEL;
+  var sheet = D.runSheet;
+  var STORE_KEY = "nightfuel.runSheet." + sheet.date;
+  var SKIP_REASONS = ["Blocked in by another truck", "Vehicle not on lot", "Tank already full", "Locked / no fuel door access"];
+
+  var lotsById = {}; D.lots.forEach(function (l) { lotsById[l.id] = l; });
+  var vehiclesByUnit = {}; D.vehicles.forEach(function (v) { vehiclesByUnit[v.unit] = v; });
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function gal(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+
+  // ---------- State: start from data.js, overlay anything saved on this phone ----------
+  function fromData() {
+    return { stops: sheet.stops.map(function (s) {
+      return { lotId: s.lotId, done: s.status === "Done", fills: s.fills.map(function (f) {
+        return { unit: f.unit, gallons: f.gallons == null ? "" : String(f.gallons), skipped: f.skipped || null };
+      }) };
+    }) };
+  }
+  var state = fromData();
+  var storageOk = true;
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (saved && saved.stops && saved.stops.length === state.stops.length) state = saved;
+  } catch (e) { storageOk = false; }
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); storageOk = true; }
+    catch (e) { storageOk = false; }
+    var n = document.getElementById("save-notice");
+    n.className = storageOk ? "notice" : "notice offline";
+    n.textContent = storageOk
+      ? "Entries save on this phone as you type."
+      : "Can’t save on this phone. Keep this page open until every stop is finished.";
+  }
+
+  // ---------- Checks ----------
+  function fillProblem(f) {
+    if (f.skipped !== null) return f.skipped.trim() ? null : "Pick a reason for skipping";
+    if (f.gallons === "") return "Log gallons or skip";
+    var g = Number(f.gallons), tank = vehiclesByUnit[f.unit] ? vehiclesByUnit[f.unit].tankGal : Infinity;
+    if (!(g > 0)) return "Gallons must be more than 0";
+    if (g > tank) return "More than the " + tank + " gal tank";
+    return null;
+  }
+  function stopTotals(s) {
+    var t = { gallons: 0, filled: 0, skipped: 0 };
+    s.fills.forEach(function (f) {
+      if (f.skipped !== null) t.skipped++;
+      else if (f.gallons !== "" && Number(f.gallons) > 0) { t.filled++; t.gallons += Number(f.gallons); }
+    });
+    return t;
+  }
+  function nextIndex() {
+    for (var i = 0; i < state.stops.length; i++) if (!state.stops[i].done) return i;
+    return -1;
+  }
+
+  // ---------- Render ----------
+  function renderStats() {
+    var done = 0, left = 0, gallons = 0;
+    state.stops.forEach(function (s) {
+      if (s.done) done++;
+      s.fills.forEach(function (f) { if (fillProblem(f)) left++; });
+      gallons += stopTotals(s).gallons;
+    });
+    document.getElementById("stats").innerHTML =
+      '<div class="stat"><div class="stat-value">' + done + "/" + state.stops.length + '</div><div class="stat-label">Stops done</div></div>' +
+      '<div class="stat"><div class="stat-value' + (left ? " alert" : "") + '">' + left + '</div><div class="stat-label">Vehicles left</div></div>' +
+      '<div class="stat"><div class="stat-value">' + gal(gallons) + '</div><div class="stat-label">Gallons</div></div>';
+  }
+
+  function fillRow(si, fi, f) {
+    var v = vehiclesByUnit[f.unit] || { type: "", fuel: "", tankGal: "" };
+    var id = "g-" + si + "-" + fi;
+    var skipping = f.skipped !== null;
+    var problem = fillProblem(f);
+    var logged = !skipping && !problem;
+    var fuelTag = v.fuel === "Diesel" ? '<span class="tag diesel">Diesel</span>' : '<span class="tag gas">Gas</span>';
+    var h = '<div class="fill-row' + (skipping ? " is-skipped" : "") + (logged ? " is-logged" : "") + '" data-si="' + si + '" data-fi="' + fi + '">';
+    h += '<label class="unit" for="' + id + '">' + esc(f.unit) + " " + fuelTag +
+         "<small>" + esc(v.type) + " · " + esc(v.tankGal) + " gal tank</small></label>";
+    h += '<input type="number" inputmode="decimal" step="0.1" min="0" max="' + esc(v.tankGal) + '" id="' + id + '"' +
+         ' placeholder="gal" aria-label="Gallons for ' + esc(f.unit) + '" value="' + esc(skipping ? "" : f.gallons) + '"' +
+         (skipping ? " disabled" : "") + ">";
+    h += '<div class="skip">';
+    if (skipping) {
+      var known = SKIP_REASONS.indexOf(f.skipped) !== -1;
+      var other = !known && f.skipped !== "";
+      h += '<div class="field"><label for="r-' + si + "-" + fi + '">Why skipped?</label>' +
+           '<select id="r-' + si + "-" + fi + '" data-role="reason"><option value="">Choose a reason…</option>';
+      SKIP_REASONS.forEach(function (r) { h += "<option" + (r === f.skipped ? " selected" : "") + ">" + esc(r) + "</option>"; });
+      h += '<option value="__other"' + (other || f.skipped === " " ? " selected" : "") + ">Other…</option></select>";
+      if (other || f.skipped === " ") {
+        h += '<input type="text" data-role="other" aria-label="Other reason for ' + esc(f.unit) + '" placeholder="Say what happened" value="' + esc(f.skipped.trim()) + '">';
+      }
+      h += "</div>";
+      h += '<button type="button" class="btn link" data-role="unskip">Undo skip, log gallons</button>';
+    } else {
+      h += '<button type="button" class="btn link" data-role="skip">Can&rsquo;t fill? Skip with a reason</button>';
+    }
+    h += '<div class="error" data-role="err" aria-live="polite"></div></div></div>';
+    return h;
+  }
+
+  function renderStops() {
+    var next = nextIndex();
+    var h = "";
+    state.stops.forEach(function (s, si) {
+      var lot = lotsById[s.lotId] || { name: s.lotId, address: "", gateCode: "" };
+      var t = stopTotals(s);
+      var status = s.done ? '<span class="tag done">Done</span>'
+                 : si === next ? '<span class="tag next">Next</span>'
+                 : '<span class="tag">Later</span>';
+      h += '<section class="stop' + (s.done ? " is-done" : "") + '" id="stop-' + si + '" aria-labelledby="stop-h-' + si + '">';
+      h += '<div class="stop-head"><h2 id="stop-h-' + si + '">' + (si + 1) + ". " + esc(lot.name) + "</h2>" + status + "</div>";
+      if (s.done) {
+        h += '<div class="stop-meta"><span>' + t.filled + " filled · " + t.skipped + " skipped · " + gal(t.gallons) + " gal</span>" +
+             '<button type="button" class="btn link" data-role="reopen" data-si="' + si + '">Edit</button></div>';
+      } else {
+        var dir = lot.lat != null ? "https://www.google.com/maps/dir/?api=1&destination=" + lot.lat + "," + lot.lng : null;
+        h += '<div class="stop-meta"><span>' + esc(lot.address) + "</span>" +
+             (dir ? '<a href="' + dir + '" target="_blank" rel="noopener">Directions ↗</a>' : "") +
+             '<span class="gate-code">' + esc(lot.gateCode) + "</span></div>";
+      }
+      h += '<div class="stop-body">';
+      s.fills.forEach(function (f, fi) { h += fillRow(si, fi, f); });
+      h += '<p class="error" id="stop-err-' + si + '" aria-live="polite"></p>';
+      h += '<button type="button" class="btn block large' + (si === next ? "" : " secondary") + '" data-role="finish" data-si="' + si + '">Finish stop</button>';
+      h += "</div></section>";
+    });
+    document.getElementById("stops").innerHTML = h;
+
+    var c = document.getElementById("complete");
+    if (next === -1) {
+      var all = { gallons: 0, filled: 0, skipped: 0 };
+      state.stops.forEach(function (s) { var t = stopTotals(s); all.gallons += t.gallons; all.filled += t.filled; all.skipped += t.skipped; });
+      c.innerHTML = '<div class="section-label">Run complete</div>' +
+        "<p>" + all.filled + " vehicles filled, " + all.skipped + " skipped, " + gal(all.gallons) + " gallons total. " +
+        "These go into the 6 a.m. report to " + esc(D.customer.name.replace(/\.$/, "")) + ".</p>" +
+        '<p><a href="screen-3.html">See the 6 a.m. report</a></p>';
+    } else {
+      c.innerHTML = "";
+    }
+    renderStats();
+  }
+
+  function rowEls(si, fi) {
+    return document.querySelector('.fill-row[data-si="' + si + '"][data-fi="' + fi + '"]');
+  }
+  function showRowError(si, fi, show) {
+    var row = rowEls(si, fi), f = state.stops[si].fills[fi];
+    var p = fillProblem(f);
+    row.querySelector('[data-role="err"]').textContent = show && p ? p : "";
+    var target = row.querySelector(f.skipped !== null ? "select, input[type=text]" : "input[type=number]");
+    var invalid = show && !!p;
+    row.querySelectorAll("input, select").forEach(function (el) { el.removeAttribute("aria-invalid"); });
+    if (invalid && target) target.setAttribute("aria-invalid", "true");
+    row.classList.toggle("is-logged", f.skipped === null && !p);
+  }
+
+  // ---------- Events ----------
+  var stopsEl = document.getElementById("stops");
+
+  stopsEl.addEventListener("input", function (e) {
+    var row = e.target.closest(".fill-row"); if (!row) return;
+    var si = +row.dataset.si, fi = +row.dataset.fi, f = state.stops[si].fills[fi];
+    if (e.target.type === "number") {
+      f.gallons = e.target.value;
+      // Only nag about over-tank while typing; "missing" waits for Finish stop.
+      var p = fillProblem(f);
+      showRowError(si, fi, p && p.indexOf("tank") !== -1);
+    } else if (e.target.dataset.role === "other") {
+      f.skipped = e.target.value || " ";
+      showRowError(si, fi, false);
+    }
+    save(); renderStats();
+  });
+
+  stopsEl.addEventListener("change", function (e) {
+    if (e.target.dataset.role !== "reason") return;
+    var row = e.target.closest(".fill-row");
+    var si = +row.dataset.si, fi = +row.dataset.fi;
+    state.stops[si].fills[fi].skipped = e.target.value === "__other" ? " " : e.target.value;
+    save(); renderStops();
+    var again = rowEls(si, fi).querySelector(e.target.value === "__other" ? "[data-role=other]" : "select");
+    if (again) again.focus();
+  });
+
+  stopsEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var role = b.dataset.role, row = b.closest(".fill-row");
+    if (role === "skip" || role === "unskip") {
+      var si = +row.dataset.si, fi = +row.dataset.fi;
+      state.stops[si].fills[fi].skipped = role === "skip" ? "" : null;
+      save(); renderStops();
+      rowEls(si, fi).querySelector(role === "skip" ? "select" : "input[type=number]").focus();
+    } else if (role === "reopen") {
+      var s = +b.dataset.si;
+      state.stops[s].done = false;
+      save(); renderStops();
+      var first = document.querySelector("#stop-" + s + " input:not([disabled]), #stop-" + s + " select");
+      if (first) first.focus();
+    } else if (role === "finish") {
+      finishStop(+b.dataset.si);
+    }
+  });
+
+  function finishStop(si) {
+    var s = state.stops[si], bad = [];
+    s.fills.forEach(function (f, fi) {
+      showRowError(si, fi, true);
+      if (fillProblem(f)) bad.push(fi);
+    });
+    var err = document.getElementById("stop-err-" + si);
+    if (bad.length) {
+      err.textContent = "Still to do: " + bad.map(function (fi) { return s.fills[fi].unit; }).join(", ") +
+                        ". Log gallons or skip with a reason.";
+      var row = rowEls(si, bad[0]);
+      var el = row.querySelector("[aria-invalid=true]") || row.querySelector("input, select");
+      if (el) el.focus();
+      return;
+    }
+    s.done = true;
+    save(); renderStops();
+    var n = nextIndex();
+    var target = document.getElementById(n === -1 ? "complete" : "stop-" + n);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  document.getElementById("reset").addEventListener("click", function () {
+    if (!confirm("Clear everything you entered tonight and go back to the original run sheet?")) return;
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    state = fromData(); save(); renderStops();
+  });
+
+  document.getElementById("sheet-info").textContent =
+    "Tonight, " + new Date(sheet.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) +
+    " · Driver: " + sheet.driver + " · " + state.stops.length + " stops";
+
+  save();
+  renderStops();
+})();
+</script>
 </body>
 </html>
