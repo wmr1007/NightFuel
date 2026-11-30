@@ -28,11 +28,226 @@
 <main class="container">
   <div class="kicker">Screen 3 · Ops &amp; office manager</div>
   <h1>Morning report &amp; invoice</h1>
-  <p class="owner">Owner: Screen owner C</p>
-  <div class="placeholder">The 6 a.m. fill report, then the monthly invoice: pay by card or ACH and download the QuickBooks CSV (features 4 and 5). Sample data: <code>NIGHTFUEL.fillReport</code>, <code>NIGHTFUEL.invoice</code>.</div>
+  <p class="lede" id="lede">What we filled last night, and what you owe this month.</p>
+
+  <!-- ---------- Feature 4: 6 a.m. fill report ---------- -->
+  <section aria-labelledby="report-h">
+    <div class="section-label" id="report-h">The 6 a.m. fill report</div>
+    <p class="meta" id="report-meta"></p>
+
+    <div class="stats" id="report-stats"></div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <caption id="report-caption">Every vehicle on last night&rsquo;s run sheet</caption>
+        <thead>
+          <tr>
+            <th scope="col">Unit</th>
+            <th scope="col">Lot</th>
+            <th scope="col">Fuel</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="num">Gallons</th>
+            <th scope="col" class="num">Fuel cost</th>
+          </tr>
+        </thead>
+        <tbody id="report-rows"></tbody>
+        <tfoot id="report-foot"></tfoot>
+      </table>
+    </div>
+
+    <div class="actions">
+      <button class="btn secondary" type="button" id="print-report">Print report</button>
+      <span class="meta" id="price-note"></span>
+    </div>
+  </section>
+
+  <!-- ---------- Feature 5: monthly invoice ---------- -->
+  <section aria-labelledby="invoice-h">
+    <div class="section-label" id="invoice-h">This month&rsquo;s invoice</div>
+
+    <div class="invoice" id="invoice">
+      <div class="invoice-head">
+        <div>
+          <h2 id="inv-title"></h2>
+          <div class="meta" id="inv-id"></div>
+        </div>
+        <span class="tag due" id="inv-status"></span>
+      </div>
+      <div id="inv-rows"></div>
+      <div class="invoice-total"><span>Total due</span><span class="num" id="inv-total"></span></div>
+
+      <form id="pay-form">
+        <fieldset style="border:0;padding:0;margin:22px 0 0">
+          <legend class="label">Pay by</legend>
+          <div class="pay-options" id="pay-options"></div>
+        </fieldset>
+        <p class="meta" id="pay-hint"></p>
+        <div class="actions">
+          <button class="btn" type="submit" id="pay-btn"></button>
+          <button class="btn secondary" type="button" id="csv-btn">Download QuickBooks CSV</button>
+        </div>
+      </form>
+      <p class="notice" id="pay-status" role="status" hidden></p>
+    </div>
+  </section>
 </main>
 
-<footer class="container"><div class="footer">© NightFuel · Starter skeleton</div></footer>
+<footer class="container"><div class="footer">© NightFuel · Fuel at our cost + $40 per vehicle per month</div></footer>
 <script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.NIGHTFUEL;
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- Formatting helpers ----------
+  var money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  function gal(n) { return n.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function longDate(iso) {
+    // Parse as a local date so "2026-11-30" doesn't shift a day in US time zones.
+    var p = iso.split("-");
+    return new Date(+p[0], p[1] - 1, +p[2]).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  }
+
+  var lotById = {};
+  D.lots.forEach(function (l) { lotById[l.id] = l; });
+  var vehicleByUnit = {};
+  D.vehicles.forEach(function (v) { vehicleByUnit[v.unit] = v; });
+  function pricePerGal(fuel) { return fuel === "Diesel" ? D.fuelCost.dieselPerGal : D.fuelCost.gasolinePerGal; }
+
+  // ---------- Fill report (built from the run sheet so totals always match the rows) ----------
+  var filled = 0, skipped = 0, pending = 0, totalGal = 0, totalCost = 0;
+  var rows = [];
+
+  D.runSheet.stops.forEach(function (stop) {
+    var lot = lotById[stop.lotId];
+    stop.fills.forEach(function (f) {
+      var v = vehicleByUnit[f.unit] || { type: "", fuel: "" };
+      var status, cls = "", gallons = "—", cost = "—";
+      if (f.skipped) {
+        skipped++;
+        status = '<span class="tag skipped">Skipped</span> <span class="meta">' + esc(f.skipped) + "</span>";
+        cls = "is-skipped";
+      } else if (f.gallons == null) {
+        pending++;
+        status = '<span class="tag next">Not logged</span>';
+        cls = "is-skipped";
+      } else {
+        filled++;
+        var c = f.gallons * pricePerGal(v.fuel);
+        totalGal += f.gallons; totalCost += c;
+        status = '<span class="tag done">Filled</span>';
+        gallons = gal(f.gallons);
+        cost = money.format(c);
+      }
+      rows.push(
+        '<tr class="' + cls + '">' +
+          '<td class="unit">' + esc(f.unit) + '<div class="meta" style="font-weight:400">' + esc(v.type) + "</div></td>" +
+          "<td>" + esc(lot ? lot.name : stop.lotId) + "</td>" +
+          '<td><span class="tag ' + (v.fuel === "Diesel" ? "diesel" : "gas") + '">' + esc(v.fuel) + "</span></td>" +
+          "<td>" + status + "</td>" +
+          '<td class="num">' + gallons + "</td>" +
+          '<td class="num">' + cost + "</td>" +
+        "</tr>"
+      );
+    });
+  });
+
+  $("report-rows").innerHTML = rows.join("");
+  $("report-foot").innerHTML =
+    '<tr><td colspan="4">Total · ' + filled + " filled</td>" +
+    '<td class="num">' + gal(totalGal) + "</td>" +
+    '<td class="num">' + money.format(totalCost) + "</td></tr>";
+
+  function stat(value, label, alert) {
+    return '<div class="stat"><div class="stat-value' + (alert ? " alert" : "") + '">' + value +
+      '</div><div class="stat-label">' + label + "</div></div>";
+  }
+  $("report-stats").innerHTML =
+    stat(filled, "Vehicles filled") +
+    stat(skipped, "Skipped", skipped > 0) +
+    stat(gal(totalGal), "Gallons") +
+    stat(money.format(totalCost), "Fuel cost");
+
+  var R = D.fillReport;
+  $("report-meta").textContent =
+    "Night of " + longDate(D.runSheet.date) + " · Emailed " + R.sentAt + " to " + D.customer.reportEmail +
+    " · Driver: " + D.runSheet.driver;
+  $("report-caption").textContent = D.customer.name + " · every vehicle on the run sheet";
+  if (pending > 0) {
+    $("report-caption").textContent += " · " + pending + " not logged yet";
+  }
+  $("price-note").textContent =
+    "Fuel at our cost, week of " + longDate(D.fuelCost.weekOf) + ": gasoline " +
+    money.format(D.fuelCost.gasolinePerGal) + "/gal, diesel " + money.format(D.fuelCost.dieselPerGal) + "/gal.";
+  $("print-report").addEventListener("click", function () { window.print(); });
+
+  // ---------- Invoice ----------
+  var I = D.invoice;
+  $("inv-title").textContent = I.month;
+  $("inv-id").textContent = "Invoice " + I.id + " · " + D.customer.name;
+  $("inv-status").textContent = I.status;
+
+  function invRow(label, sub, amount) {
+    return '<div class="invoice-row"><div>' + esc(label) + "<small>" + esc(sub) + "</small></div>" +
+      '<div class="num">' + money.format(amount) + "</div></div>";
+  }
+  $("inv-rows").innerHTML =
+    invRow("Fuel at our cost", gal(I.gallons) + " gallons delivered", I.fuelCost) +
+    invRow("Service fee", I.vehicles + " vehicles × " + money.format(I.perVehicleFee) + " per month", I.serviceFee);
+  $("inv-total").textContent = money.format(I.total);
+
+  // Card / ACH choice (display only: no real payment details are collected).
+  var hints = { Card: "Card payments are charged on the due date.", ACH: "ACH is drawn from your bank account on the due date." };
+  $("pay-options").innerHTML = I.payBy.map(function (m, i) {
+    return '<label><input type="radio" name="pay" value="' + esc(m) + '"' + (i === 0 ? " checked" : "") +
+      "><span>" + esc(m) + "</span></label>";
+  }).join("");
+  function syncPay() {
+    var m = $("pay-form").pay.value;
+    $("pay-btn").textContent = "Pay " + money.format(I.total) + " by " + m;
+    $("pay-hint").textContent = hints[m] || "";
+  }
+  $("pay-options").addEventListener("change", syncPay);
+  syncPay();
+
+  $("pay-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var m = $("pay-form").pay.value;
+    $("pay-status").hidden = false;
+    $("pay-status").textContent = "Payment of " + money.format(I.total) + " by " + m +
+      " scheduled for " + I.status.replace(/^Due /, "") + ". (Demo: no money moves.)";
+    $("inv-status").textContent = "Payment scheduled";
+    $("inv-status").className = "tag done";
+    $("pay-btn").disabled = true;
+  });
+
+  // QuickBooks CSV: one line per invoice item, ready for QuickBooks Online's invoice import.
+  function csvCell(v) {
+    var s = String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  $("csv-btn").addEventListener("click", function () {
+    var lines = [
+      ["InvoiceNo", "Customer", "InvoiceDate", "DueDate", "Item", "Description", "Qty", "Rate", "Amount"],
+      [I.id, D.customer.name, I.month, I.status.replace(/^Due /, ""), "Fuel", "Fuel at our cost (gallons)",
+        I.gallons, (I.fuelCost / I.gallons).toFixed(4), I.fuelCost.toFixed(2)],
+      [I.id, D.customer.name, I.month, I.status.replace(/^Due /, ""), "Service fee", "Per vehicle per month",
+        I.vehicles, I.perVehicleFee.toFixed(2), I.serviceFee.toFixed(2)],
+    ];
+    var csv = lines.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n") + "\r\n";
+    var url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    var a = document.createElement("a");
+    a.href = url; a.download = I.quickbooksCsv;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+})();
+</script>
 </body>
 </html>
