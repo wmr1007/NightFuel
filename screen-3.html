@@ -232,12 +232,27 @@
     var s = String(v);
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
+  // QuickBooks needs real dates (MM/DD/YYYY): invoice date = last day of the billed month,
+  // due date = "Due Dec 10" in the following days/months.
+  function mdy(d) {
+    return String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0") + "/" + d.getFullYear();
+  }
+  function invoiceDates() {
+    var start = new Date(I.month.replace(/ (\d{4})$/, " 1, $1"));          // "November 2026" -> Nov 1, 2026
+    var invDate = new Date(start.getFullYear(), start.getMonth() + 1, 0);   // last day of that month
+    var due = new Date(I.status.replace(/^Due /, "") + ", " + invDate.getFullYear());
+    if (isNaN(due) || due < invDate) due = new Date(due.setFullYear(invDate.getFullYear() + 1));
+    return { inv: mdy(invDate), due: isNaN(due) ? "" : mdy(due) };
+  }
+
   $("csv-btn").addEventListener("click", function () {
+    var dt = invoiceDates();
+    // Fuel is one line at Qty 1 so Qty x Rate equals the invoiced amount to the cent.
     var lines = [
       ["InvoiceNo", "Customer", "InvoiceDate", "DueDate", "Item", "Description", "Qty", "Rate", "Amount"],
-      [I.id, D.customer.name, I.month, I.status.replace(/^Due /, ""), "Fuel", "Fuel at our cost (gallons)",
-        I.gallons, (I.fuelCost / I.gallons).toFixed(4), I.fuelCost.toFixed(2)],
-      [I.id, D.customer.name, I.month, I.status.replace(/^Due /, ""), "Service fee", "Per vehicle per month",
+      [I.id, D.customer.name, dt.inv, dt.due, "Fuel", "Fuel at our cost, " + gal(I.gallons) + " gallons",
+        1, I.fuelCost.toFixed(2), I.fuelCost.toFixed(2)],
+      [I.id, D.customer.name, dt.inv, dt.due, "Service fee", "Per vehicle per month",
         I.vehicles, I.perVehicleFee.toFixed(2), I.serviceFee.toFixed(2)],
     ];
     var csv = lines.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n") + "\r\n";
