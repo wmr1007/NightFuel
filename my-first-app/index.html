@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Planner</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #fff; --text: #1d2330; --muted: #667085; --line: #e3e6eb;
+    --accent: #3b5bdb; --accent-text: #fff; --danger: #c92a2a; --today: #fff4d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14161b; --card: #1d2027; --text: #e7e9ee; --muted: #9aa1ad; --line: #2e323b; --accent: #5c7cfa; --danger: #ff6b6b; --today: #3a3420; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 18px 24px 6px; max-width: 1240px; margin: 0 auto; display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+  header .titles { flex: 1; min-width: 0; }
+  header h1 { margin: 0; font-size: 24px; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 12px 24px 40px; display: grid; gap: 16px;
+         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+         grid-template-areas: "settings settings" "add week" "import week" "cal cal"; align-items: start; }
+  #settings { grid-area: settings; } #add { grid-area: add; } #import { grid-area: import; }
+  #week { grid-area: week; } #calendar { grid-area: cal; }
+  @media (max-width: 820px) {
+    main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "settings" "week" "add" "cal" "import"; padding: 12px 16px 32px; }
+    header { padding: 14px 16px 4px; }
+  }
+  [hidden] { display: none !important; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+  .card h2 { margin: 0 0 4px; font-size: 17px; }
+  .card h3 { margin: 16px 0 8px; font-size: 14px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  input, select, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; width: 100%; margin-top: 3px; }
+  textarea { font: 13px/1.45 ui-monospace, Menlo, monospace; resize: vertical; }
+  input[type=checkbox] { width: auto; margin: 0; }
+  input[type=color] { width: 38px; height: 32px; padding: 2px; margin: 0; cursor: pointer; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  button.danger { color: var(--danger); }
+  button.icon { border: 0; background: none; padding: 2px 5px; color: var(--muted); }
+  button.icon:hover { color: var(--text); }
+  button.icon.del:hover { color: var(--danger); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 12px; }
+  .msg { font-size: 13px; color: var(--danger); min-height: 1em; }
+
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; color: #fff; white-space: nowrap; vertical-align: 1px; }
+  .note { font-size: 13px; padding: 8px 10px; border-radius: 8px; background: var(--bg); margin-top: 10px; }
+
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 22px 16px; text-align: center; transition: border-color .15s, background .15s; }
+  .drop.over { border-color: var(--accent); background: var(--bg); }
+  .drop strong { display: block; font-size: 15px; margin-bottom: 8px; }
+  .drop .hint { margin: 10px 0 0; }
+  #pasteBox { margin-top: 12px; }
+  #pasteBox[open] summary { margin-bottom: 10px; }
+  #importStatus { font-size: 13px; color: var(--muted); margin-top: 10px; min-height: 1em; }
+  .import-entry { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 14px; }
+  .import-entry.failed { border-color: var(--danger); }
+  .import-entry .head { display: flex; gap: 8px; align-items: flex-start; }
+  .import-entry .head > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .import-entry .sub { font-size: 13px; color: var(--muted); }
+  .import-entry.undone { opacity: .55; }
+  .results-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .results-table td { border-top: 1px solid var(--line); padding: 5px 4px; vertical-align: top; color: var(--text); }
+  .results-table td.when { white-space: nowrap; color: var(--muted); }
+  details { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  details summary { cursor: pointer; }
+  details li { margin: 4px 0; }
+
+  .list { list-style: none; padding: 0; margin: 0; }
+  .day-head { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin: 14px 0 2px; list-style: none; }
+  .day-head:first-child { margin-top: 4px; }
+  .day-head.is-today { color: var(--accent); }
+  .day-head.overdue { color: var(--danger); }
+  .task { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--line); }
+  .day-head + .task { border-top: 0; }
+  .task .body { flex: 1; min-width: 0; }
+  .task .title { font-weight: 500; overflow-wrap: anywhere; }
+  .task .meta { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .task.done .title { text-decoration: line-through; color: var(--muted); }
+  .task input { margin-top: 4px; }
+  .empty { color: var(--muted); font-size: 14px; padding: 8px 0; list-style: none; }
+  .progress { height: 6px; border-radius: 99px; background: var(--bg); overflow: hidden; margin: -4px 0 8px; }
+  .progress span { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+  .cal-head h2 { margin: 0; min-width: 150px; text-align: center; }
+  .legend { display: flex; gap: 6px; flex-wrap: wrap; }
+  .legend button { padding: 0; border: 0; background: none; }
+  .legend button[aria-pressed=false] .badge { opacity: .3; text-decoration: line-through; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+  .cal-dow { font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px; text-align: center; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .cal-cell { min-height: 96px; padding: 4px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); cursor: pointer; overflow: hidden; }
+  .cal-cell:hover { background: var(--bg); }
+  .cal-cell.other { opacity: .45; }
+  .cal-cell.today { background: var(--today); }
+  .cal-cell.selected { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .cal-num { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+  .chip { display: block; font-size: 11px; color: #fff; border-radius: 4px; padding: 1px 5px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip.done { opacity: .4; text-decoration: line-through; }
+  .more { font-size: 11px; color: var(--muted); }
+  #dayDetail { margin-top: 14px; }
+  @media (max-width: 600px) {
+    .cal-cell { min-height: 54px; padding: 2px; }
+    .chip { font-size: 0; height: 6px; padding: 0; }
+    .more { font-size: 10px; }
+  }
+
+  .cat-row { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+  .cat-row:first-child { border-top: 0; }
+  .cat-row input[type=text] { margin: 0; flex: 1; min-width: 0; }
+  .cat-row .count { font-size: 12px; color: var(--muted); white-space: nowrap; width: 70px; text-align: right; }
+  .cat-row .lock { font-size: 12px; color: var(--muted); width: 26px; text-align: center; }
+  .settings-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 28px; }
+  code { font-size: 12px; background: var(--bg); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); max-width: 420px; padding: 18px; }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog p { margin: 0 0 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="titles">
+    <h1 id="appTitle">My Planner</h1>
+    <p>Everything you're responsible for, in one place · demo syllabus parser, no AI service · sample data is made up</p>
+  </div>
+  <button id="settingsBtn" aria-expanded="false">⚙︎ Customize</button>
+</header>
+
+<main>
+  <!-- Settings / customization -->
+  <section class="card" id="settings" hidden>
+    <h2>Customize</h2>
+    <p class="hint">Changes save automatically.</p>
+    <div class="settings-cols">
+      <div>
+        <h3>General</h3>
+        <label>Planner name <input id="setTitle" maxlength="40"></label>
+        <label>Week starts on
+          <select id="setWeekStart"><option value="0">Sunday</option><option value="1">Monday</option></select>
+        </label>
+        <h3>Your data</h3>
+        <p class="hint" id="storageNote"></p>
+        <div class="row">
+          <button id="exportBtn">Export backup…</button>
+          <button id="importBtn">Import backup…</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+          <button id="clearAll" class="danger">Clear everything</button>
+        </div>
+      </div>
+      <div>
+        <h3>Categories</h3>
+        <p class="hint">Rename, recolor, or add your own (work shifts, bills, gym, family…). 🔒 categories are used by the syllabus importer, so they can be renamed but not deleted.</p>
+        <div id="catList"></div>
+        <form class="row" id="newCatForm" style="margin-top:8px">
+          <input type="color" id="newCatColor" value="#0b7285" aria-label="New category color">
+          <input type="text" id="newCatName" placeholder="New category name" style="flex:1;width:auto;margin:0" maxlength="30">
+          <button type="submit">Add</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Add / edit a responsibility -->
+  <section class="card" id="add">
+    <h2 id="formHeading">Add a responsibility</h2>
+    <p class="hint">Tip: click a day on the calendar to fill in the date. Leave the date blank for “anytime” to-dos.</p>
+    <form id="itemForm" autocomplete="off">
+      <div class="grid2">
+        <label>What <input id="fTitle" required maxlength="120" placeholder="e.g. Pay phone bill"></label>
+        <label>Category <select id="fCat"></select></label>
+        <label>Date <input id="fDate" type="date"></label>
+        <label>Time (optional) <input id="fTime" type="time"></label>
+        <label>Notes (optional) <input id="fNote" maxlength="200" placeholder="e.g. Room, link, amount"></label>
+        <label id="repeatWrap">Repeat
+          <select id="fRepeat">
+            <option value="none">Doesn't repeat</option>
+            <option value="daily">Every day</option>
+            <option value="weekly">Every week</option>
+            <option value="biweekly">Every 2 weeks</option>
+            <option value="monthly">Every month</option>
+          </select>
+        </label>
+        <label id="countWrap" hidden>How many times <input id="fCount" type="number" min="2" max="365" value="8"></label>
+      </div>
+      <div class="msg" id="formMsg"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="primary" type="submit" id="formSubmit">Add</button>
+        <button type="button" id="formCancel" hidden>Cancel editing</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Syllabus import -->
+  <section class="card" id="import">
+    <h2>Import from a syllabus</h2>
+    <p class="hint">Upload one or more syllabi and every assignment and exam found goes straight onto your calendar. Each import can be undone. The demo parser (no AI) reads each line or table row for a date plus a word like “due”, “quiz”, or “exam”.</p>
+    <div class="drop" id="dropZone">
+      <strong>Drop syllabus files here</strong>
+      <button type="button" id="chooseFiles" class="primary">Choose files…</button>
+      <p class="hint">PDF · Word (.docx) · .txt · .html — you can pick several at once</p>
+      <input type="file" id="syllabusFiles" multiple hidden
+             accept=".pdf,.docx,.txt,.md,.html,.htm,application/pdf,text/plain,text/html,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+    </div>
+    <details id="pasteBox">
+      <summary>Or paste syllabus text</summary>
+      <label>Course name (optional, guessed from the text if blank)
+        <input id="course" placeholder="e.g. PSYC 214">
+      </label>
+      <label>Syllabus text
+        <textarea id="syllabus" rows="8" placeholder="Paste syllabus text here, or click “Load sample syllabus”."></textarea>
+      </label>
+      <div class="row">
+        <button type="button" id="loadSample">Load sample syllabus</button>
+        <button type="button" id="parseBtn" class="primary">Import pasted text</button>
+      </div>
+    </details>
+    <div id="importStatus" role="status"></div>
+    <div id="importLog"></div>
+  </section>
+
+  <!-- This week -->
+  <section class="card" id="week">
+    <h2>This week</h2>
+    <p class="hint" id="weekRange"></p>
+    <div class="progress" aria-hidden="true"><span id="weekBar" style="width:0"></span></div>
+    <ul class="list" id="weekList"></ul>
+  </section>
+
+  <!-- Calendar -->
+  <section class="card" id="calendar">
+    <div class="cal-head">
+      <div class="row">
+        <button id="prevMonth" aria-label="Previous month">‹</button>
+        <h2 id="monthLabel"></h2>
+        <button id="nextMonth" aria-label="Next month">›</button>
+        <button id="todayBtn">Today</button>
+      </div>
+      <div class="legend" id="legend" title="Click a category to show or hide it"></div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div id="dayDetail"></div>
+  </section>
+</main>
+
+<dialog id="dlg"><p id="dlgMsg"></p><div class="row" id="dlgBtns"></div></dialog>
+
+<script>
+// ---------------------------------------------------------------------------
+// Sample syllabus (fictional course, school, and instructor)
+// ---------------------------------------------------------------------------
+const SAMPLE_SYLLABUS = `PSYC 214 – Introduction to Cognitive Psychology
+Fall 2026 · Northbrook State University (fictional)
+Instructor: Dr. Imani Okafor (fictional) · Office hours: Tue 2–4 PM, Hale Hall 310
+Class meets: Mon/Wed/Fri 10:00–10:50 AM, Room B118
+
+GRADING
+Reading responses 20% · Quizzes 15% · Lab reports 20% · Midterms 25% · Final exam 20%
+Late work loses 10% per day. Submit everything on Canvas unless noted.
+
+COURSE SCHEDULE
+Week 8
+- Oct 19 — Read Ch. 6 (Attention)
+- Oct 21 — Reading Response 5 due by 11:59 PM
+- Fri, Oct 23 — Quiz 3 (Chapters 5–6), in class
+
+Week 9
+- Oct 26 — Lab Report 1: Change Blindness due 10:00 AM (bring a printed copy)
+- 10/30 — Midterm Exam 1 (Units 1–2), 7:00–8:30 PM, Room B204
+
+Week 10
+- Nov 2 — Read Ch. 7 (Memory I)
+- Nov 4 — Reading Response 6 due 11:59 PM
+- Fri, Nov 6 — Quiz 4 (Chapters 7–8), in class
+- Nov 8 — Problem Set 3 (signal detection) due by midnight
+
+Week 11
+- Lab Report 2: Stroop Effect — due Friday, November 13 by 5:00 PM
+- Nov 11 — No class (Veterans Day)
+
+Week 12
+- 11/16 — Reading Response 7 due 11:59 PM
+- 11/18 — Midterm Exam 2 (Units 3–4), 7:00–8:30 PM, Room B204
+- Nov 20 — Research Proposal draft due (upload PDF)
+
+Week 13
+- Nov 25 — Peer review of proposal drafts due by noon
+- Nov 26–27 — No class, Thanksgiving break
+
+Week 14–15
+- Dec 2 — Group Presentation, in class
+- Dec 4 — Final Paper due by 11:59 PM
+- Dec 9 — Last day of class, course review
+
+FINAL EXAM
+Final Exam — Monday, December 14, 9:00 AM–11:00 AM (cumulative), Room B118`;
+
+// ---------------------------------------------------------------------------
+// Demo parser: plain rules, no AI. One item per line that has a date.
+// ---------------------------------------------------------------------------
+const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+const MONTH_DATE_RE = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:[–-]\d{1,2})?(?:,?\s+(\d{4}))?\b/i;
+const NUM_DATE_RE = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?\b/;
+const TIME_RANGE_RE = /\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\s*[–-]\s*\d{1,2}(?::\d{2})?\s*(am|pm|a\.m\.|p\.m\.)/i;
+const TIME_RE = /\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)/i;
+const NOON_RE = /\b(noon|midnight)\b/i;
+const WEEKDAY_RE = /\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)\b\.?,?/gi;
+const EXAM_RE = /\b(midterm|final exam|exam|quiz|test|practical)\b/i;
+const ASSIGNMENT_RE = /\b(due|assignment|homework|hw|problem set|p-?set|paper|essay|report|project|presentation|proposal|draft|submit|reading response|peer review)\b/i;
+const SKIP_RE = /\b(no class|holiday|break|office hours|last day of class)\b/i;
+
+function findDate(line, year) {
+  let m = line.match(MONTH_DATE_RE);
+  if (m) {
+    const month = MONTHS[m[1].slice(0, 3).toLowerCase()];
+    return makeDate(m[3] ? +m[3] : year, month, +m[2], m[0]);
+  }
+  m = line.match(NUM_DATE_RE);
+  if (m) {
+    let y = m[3] ? +m[3] : year;
+    if (y < 100) y += 2000;
+    return makeDate(y, +m[1] - 1, +m[2], m[0]);
+  }
+  return null;
+}
+
+function makeDate(y, month, day, text) {
+  const d = new Date(y, month, day);
+  if (d.getMonth() !== month || d.getDate() !== day) return null; // e.g. Feb 31
+  return { iso: toISO(d), text };
+}
+
+function to24h(h, min, mer) {
+  h = +h; min = min ? +min : 0;
+  if (h > 12 || min > 59) return null;
+  const pm = /^p/i.test(mer);
+  if (pm && h < 12) h += 12;
+  if (!pm && h === 12) h = 0;
+  return String(h).padStart(2, "0") + ":" + String(min).padStart(2, "0");
+}
+
+function findTime(line) {
+  let m = line.match(TIME_RANGE_RE);
+  if (m) {
+    const value = to24h(m[1], m[2], m[3] || m[4]);
+    if (value) return { value, text: m[0] };
+  }
+  m = line.match(TIME_RE);
+  if (m) {
+    const value = to24h(m[1], m[2], m[3]);
+    if (value) return { value, text: m[0] };
+  }
+  m = line.match(NOON_RE);
+  if (m) return { value: /noon/i.test(m[1]) ? "12:00" : "23:59", text: m[0] };
+  return null;
+}
+
+// Strip the date, time, and filler words so "Nov 4 — Reading Response 6 due 11:59 PM" becomes "Reading Response 6".
+function cleanTitle(line, dateText, timeText) {
+  let t = line.replace(dateText, " ");
+  if (timeText) t = t.replace(timeText, " ");
+  t = t.replace(WEEKDAY_RE, " ")
+       .replace(/^\s*(?:[-•*·▪]|\d+[.)])\s+/, "")
+       .replace(/\bweek\s*\d+\b\s*[:|–—-]?/i, " ")
+       .replace(/\b(?:on|via|in|through)\s+(?:gradescope|canvas|blackboard|moodle|brightspace|d2l|google classroom|turnitin)\b/gi, " ")
+       .replace(/\b(?:is\s+)?due\b(?:\s+(?:on|by|at|before))?/gi, " ")
+       .replace(/\b(?:by|at|on|before)\s*(?=[,;:|)–—-]|$)/gi, " ")
+       .replace(/@/g, " ")
+       .replace(/\(\s*\)/g, " ")
+       .replace(/\s{2,}/g, " ")
+       .replace(/(?:\s*[,;:|–—-]\s*){2,}/g, " — ")
+       .replace(/^[\s,;:|.–—-]+|[\s,;:|.–—-]+$/g, "");
+  return t;
+}
+
+function guessCourse(text, fileName) {
+  const m = text.match(/\b([A-Z]{2,5})[\s-]?(\d{3}[A-Z]?)\b/);
+  if (m) return `${m[1]} ${m[2]}`;
+  return fileName ? fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() : "My course";
+}
+
+// Table rows arrive as cells joined by " | " (or tabs, when pasted from Word or Google Docs).
+// Title them from the cell(s) that name the work, not the date or topic columns.
+const CELL_SPLIT_RE = /\s*(?:\t|\s\|\s)\s*/;
+function titleSource(line) {
+  const cells = line.split(CELL_SPLIT_RE).filter(Boolean);
+  if (cells.length < 2) return line;
+  const work = cells.filter(c => EXAM_RE.test(c) || ASSIGNMENT_RE.test(c));
+  // Drop a cell that just repeats another, e.g. topic "Final exam" next to "Final Exam, 1:00 PM, Room 101".
+  const distinct = work.filter((c, i) => !work.some((o, j) => j !== i && o.toLowerCase().includes(c.toLowerCase()) && (o.length > c.length || j < i)));
+  return (distinct.length ? distinct : cells).join(" — ");
+}
+
+function parseSyllabus(text, courseOverride, fileName) {
+  const yearMatch = text.match(/\b(?:fall|spring|summer|winter)\s+(20\d{2})\b/i) || text.match(/\b(20\d{2})\b/);
+  const year = yearMatch ? +yearMatch[1] : new Date().getFullYear();
+  const course = courseOverride || guessCourse(text, fileName);
+  const found = [], skipped = [];
+
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const date = findDate(line, year);
+    if (!date) continue;
+    if (SKIP_RE.test(line)) { skipped.push({ line, reason: "looks like a day off or non-graded event" }); continue; }
+    const cat = EXAM_RE.test(line) ? "exam" : ASSIGNMENT_RE.test(line) ? "assignment" : null;
+    if (!cat) { skipped.push({ line, reason: "has a date but no assignment or exam keyword" }); continue; }
+    const time = findTime(line);
+    const title = cleanTitle(titleSource(line), date.text, time && time.text) || (cat === "exam" ? "Exam" : "Assignment");
+    found.push({ title, cat, date: date.iso, time: time ? time.value : "", course, note: "", source: "syllabus" });
+  }
+  found.sort(byDateTime);
+  return { found, skipped, course, year };
+}
+
+// ---------------------------------------------------------------------------
+// Storage. In the Mac app, data is saved to a file through a native bridge;
+// in a regular browser it goes to that browser's localStorage.
+// ---------------------------------------------------------------------------
+const bridge = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.planner) || null;
+const STORE_KEY = "planner.v2";
+const OLD_KEY = "syllabusPlanner.v1";
+
+const DEFAULT_CATEGORIES = [
+  { id: "assignment", name: "Assignment", color: "#2f6fde", locked: true },
+  { id: "exam",       name: "Exam",       color: "#d6336c", locked: true },
+  { id: "club",       name: "Club",       color: "#2b8a3e" },
+  { id: "meeting",    name: "Meeting",    color: "#7048e8" },
+  { id: "work",       name: "Work",       color: "#e8590c" },
+  { id: "chores",     name: "Chores",     color: "#0c8599" },
+  { id: "bills",      name: "Bills",      color: "#b5850b" },
+  { id: "health",     name: "Health",     color: "#0ca678" },
+  { id: "personal",   name: "Personal",   color: "#868e96" },
+];
+
+function defaultState() {
+  return { version: 2, settings: { title: "My Planner", weekStart: 0, hidden: [] },
+           categories: DEFAULT_CATEGORIES.map(c => ({ ...c })), items: [] };
+}
+
+// Accepts saved data (current format, or the first prototype's plain array) and returns a clean state, or null.
+function normalize(raw) {
+  const s = defaultState();
+  let items;
+  if (Array.isArray(raw)) {
+    items = raw.map(it => ({ ...it, cat: it.cat || it.type }));
+  } else if (raw && typeof raw === "object" && Array.isArray(raw.items)) {
+    Object.assign(s.settings, raw.settings || {});
+    if (!Array.isArray(s.settings.hidden)) s.settings.hidden = [];
+    s.settings.weekStart = s.settings.weekStart == 1 ? 1 : 0;
+    if (Array.isArray(raw.categories) && raw.categories.length) {
+      s.categories = raw.categories.filter(c => c && c.id && c.name)
+        .map(c => ({ id: String(c.id), name: String(c.name), color: validColor(c.color) ? c.color : "#868e96", locked: !!c.locked }));
+    }
+    items = raw.items;
+  } else {
+    return null;
+  }
+  for (const c of DEFAULT_CATEGORIES.filter(c => c.locked)) {
+    if (!s.categories.some(x => x.id === c.id)) s.categories.unshift({ ...c });
+  }
+  const fallback = fallbackCat(s.categories);
+  s.items = items.filter(it => it && it.title).map(it => ({
+    id: it.id || newId(), series: it.series || "", title: String(it.title),
+    cat: s.categories.some(c => c.id === it.cat) ? it.cat : fallback,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(it.date) ? it.date : "", time: it.time || "",
+    note: it.note || "", course: it.course || "", source: it.source || "manual", done: !!it.done,
+  }));
+  return s;
+}
+
+function loadState() {
+  let text = null;
+  if (bridge) text = window.__PLANNER_DATA_TEXT__ || null;
+  else { try { text = localStorage.getItem(STORE_KEY) || localStorage.getItem(OLD_KEY); } catch { /* storage blocked */ } }
+  if (text) { try { const s = normalize(JSON.parse(text)); if (s) return s; } catch { /* unreadable: start fresh */ } }
+  return defaultState();
+}
+
+function save() {
+  const text = JSON.stringify(state);
+  if (bridge) bridge.postMessage(JSON.stringify({ action: "save", data: text }));
+  else { try { localStorage.setItem(STORE_KEY, text); } catch { /* private mode: keep in memory only */ } }
+}
+
+const newId = () => Math.random().toString(36).slice(2, 10);
+const validColor = c => /^#[0-9a-f]{6}$/i.test(c || "");
+const fallbackCat = cats => (cats.find(c => c.id === "personal") || cats[cats.length - 1]).id;
+
+// ---------------------------------------------------------------------------
+// Date + formatting helpers
+// ---------------------------------------------------------------------------
+const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const fromISO = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+function addMonths(d, n) {
+  const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate();
+  return new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), last));
+}
+const byDateTime = (a, b) => ((a.date || "9999") + (a.time || "99")).localeCompare((b.date || "9999") + (b.time || "99"));
+const fmtDay = s => fromISO(s).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+const fmtTime = t => {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---------------------------------------------------------------------------
+// App state
+// ---------------------------------------------------------------------------
+const today = new Date();
+const todayISO = toISO(today);
+let state = loadState();
+let editingId = null;          // item being edited in the form
+let viewMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+let selectedDay = todayISO;
+
+const $ = id => document.getElementById(id);
+const catOf = id => state.categories.find(c => c.id === id) || { id, name: "Other", color: "#868e96" };
+const badge = id => { const c = catOf(id); return `<span class="badge" style="background:${c.color}">${esc(c.name)}</span>`; };
+const isVisible = it => !state.settings.hidden.includes(it.cat);
+const weekStartOf = d => addDays(d, -((d.getDay() - state.settings.weekStart + 7) % 7));
+
+function renderAll() {
+  $("appTitle").textContent = state.settings.title || "My Planner";
+  document.title = state.settings.title || "My Planner";
+  renderCategorySelect(); renderLegend(); renderWeek(); renderCalendar(); renderDayDetail(); renderImportLog();
+}
+
+// Small in-page dialog (works in the Mac app, where browser pop-ups are unavailable).
+function askChoice(message, buttons) {
+  return new Promise(resolve => {
+    const d = $("dlg");
+    $("dlgMsg").textContent = message;
+    $("dlgBtns").innerHTML = "";
+    for (const b of buttons) {
+      const el = document.createElement("button");
+      el.type = "button"; el.textContent = b.label; el.className = b.kind || "";
+      el.onclick = () => { d.close(); resolve(b.value); };
+      $("dlgBtns").append(el);
+    }
+    d.oncancel = () => resolve(null);
+    d.showModal();
+  });
+}
+
+// --- Syllabus import: everything found goes straight onto the calendar, with an undo per import ---
+const importLog = [];   // this session's imports, newest first
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function importSyllabusText(text, label, courseOverride) {
+  const r = parseSyllabus(text, courseOverride, label);
+  const key = it => `${it.course}|${it.title}|${it.date}`.toLowerCase();
+  const existing = new Set(state.items.map(key));
+  const added = r.found.filter(it => !existing.has(key(it))).map(it => ({ ...it, id: newId(), series: "", done: false }));
+  state.items.push(...added);
+  save();
+  importLog.unshift({ id: newId(), label, course: r.course, added, dupes: r.found.length - added.length, skipped: r.skipped, undone: false });
+}
+
+function renderImportLog() {
+  $("importLog").innerHTML = importLog.map(e => {
+    if (e.error) {
+      return `<div class="import-entry failed"><div class="head">
+        <div><strong>✕ ${esc(e.label)}</strong><div class="sub">${esc(e.error)}</div></div>
+        <button class="icon" data-dismiss="${e.id}" aria-label="Dismiss">✕</button></div></div>`;
+    }
+    const exams = e.added.filter(i => i.cat === "exam").length;
+    const summary = e.undone ? "Import undone, those items were removed."
+      : e.added.length ? `Added ${plural(e.added.length - exams, "assignment")} and ${plural(exams, "exam")} for ${esc(e.course)}.`
+      : "No new assignments or exams found.";
+    return `<div class="import-entry ${e.undone ? "undone" : ""}">
+      <div class="head">
+        <div><strong>✓ ${esc(e.label)}</strong>
+          <div class="sub">${summary}${e.dupes ? ` ${plural(e.dupes, "item")} already on your calendar.` : ""}</div></div>
+        ${!e.undone && e.added.length ? `<button type="button" data-undo="${e.id}">Undo</button>` : ""}
+      </div>
+      ${!e.undone && e.added.length ? `<details><summary>See what was added</summary><table class="results-table">
+        ${e.added.map(f => `<tr><td>${badge(f.cat)}</td><td>${esc(f.title)}</td>
+          <td class="when">${fmtDay(f.date)}${f.time ? " · " + fmtTime(f.time) : ""}</td></tr>`).join("")}
+      </table></details>` : ""}
+      ${e.skipped.length ? `<details><summary>${plural(e.skipped.length, "dated line")} skipped (click to see why)</summary>
+        <ul>${e.skipped.map(s => `<li>“${esc(s.line)}” — ${s.reason}</li>`).join("")}</ul></details>` : ""}
+      ${!e.added.length && !e.dupes ? `<div class="sub" style="margin-top:6px">The demo parser needs a date like “Nov 4” or “11/4” on the same line or table row as a word like “due”, “quiz”, or “exam”.</div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+$("importLog").addEventListener("click", e => {
+  const undo = e.target.dataset.undo, dismiss = e.target.dataset.dismiss;
+  const entry = importLog.find(x => x.id === (undo || dismiss));
+  if (!entry) return;
+  if (undo) {
+    const ids = new Set(entry.added.map(x => x.id));
+    state.items = state.items.filter(x => !ids.has(x.id));
+    entry.undone = true;
+    if (ids.has(editingId)) resetForm();
+    save(); renderAll();
+  } else {
+    importLog.splice(importLog.indexOf(entry), 1);
+  }
+  renderImportLog();
+});
+
+// --- Reading text out of uploaded files (all in the page; nothing is uploaded anywhere) ---
+const scriptLoads = {};
+function loadScript(src) {
+  return scriptLoads[src] ||= new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = resolve;
+    s.onerror = () => reject(new Error(`Couldn't load the PDF reader (${src}). Keep the “vendor” folder next to index.html.`));
+    document.head.append(s);
+  });
+}
+
+// pdf.js (Mozilla, bundled in vendor/). Loading the worker file as a plain script lets it run on the page
+// itself, which works from a double-clicked file and inside the Mac app.
+async function pdfToText(buffer) {
+  await loadScript("vendor/pdf.worker.min.js");
+  await loadScript("vendor/pdf.min.js");
+  const lib = window.pdfjsLib || window["pdfjs-dist/build/pdf"];
+  const pdf = await lib.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false }).promise;
+  const lines = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const content = await (await pdf.getPage(p)).getTextContent();
+    const rows = [];
+    for (const it of content.items) {
+      if (!it.str || !it.str.trim()) continue;
+      const x = it.transform[4], y = it.transform[5], h = it.height || Math.abs(it.transform[3]) || 10;
+      let row = rows.find(r => Math.abs(r.y - y) < h * 0.5);
+      if (!row) rows.push(row = { y, parts: [] });
+      row.parts.push({ x, w: it.width || 0, h, s: it.str });
+    }
+    rows.sort((a, b) => b.y - a.y);
+    for (const row of rows) {
+      row.parts.sort((a, b) => a.x - b.x);
+      let line = "", end = null;
+      for (const part of row.parts) {
+        const gap = end === null ? 0 : part.x - end;
+        line += end === null ? "" : gap > part.h * 1.5 ? " | " : gap > part.h * 0.15 ? " " : "";
+        line += part.s;
+        end = part.x + part.w;
+      }
+      lines.push(line.replace(/\s+/g, " ").trim());
+    }
+  }
+  return lines.join("\n");
+}
+
+// A .docx is a zip file; its text lives in word/document.xml.
+async function unzipEntry(buffer, wanted) {
+  const dv = new DataView(buffer), utf8 = new TextDecoder();
+  let eocd = -1;
+  for (let i = buffer.byteLength - 22; i >= Math.max(0, buffer.byteLength - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("This doesn't look like a Word (.docx) file.");
+  let p = dv.getUint32(eocd + 16, true);
+  for (let n = dv.getUint16(eocd + 10, true); n > 0 && dv.getUint32(p, true) === 0x02014b50; n--) {
+    const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true);
+    const nameLen = dv.getUint16(p + 28, true), extraLen = dv.getUint16(p + 30, true), commentLen = dv.getUint16(p + 32, true);
+    const local = dv.getUint32(p + 42, true);
+    if (utf8.decode(new Uint8Array(buffer, p + 46, nameLen)) === wanted) {
+      const start = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
+      const data = new Uint8Array(buffer, start, size);
+      if (method === 0) return utf8.decode(data);
+      if (method === 8) return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+      throw new Error("This Word file uses a format the demo can't read.");
+    }
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  throw new Error("This doesn't look like a Word (.docx) file.");
+}
+
+async function docxToText(buffer) {
+  const xml = new DOMParser().parseFromString(await unzipEntry(buffer, "word/document.xml"), "application/xml");
+  const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const paraText = para => [...para.getElementsByTagNameNS(W, "*")].map(el =>
+    el.localName === "t" ? el.textContent : el.localName === "tab" ? "\t" : el.localName === "br" ? " " : "").join("");
+  const lines = [];
+  const walk = container => {
+    for (const el of container.children) {
+      if (el.localName === "p") lines.push(paraText(el));
+      else if (el.localName === "tbl") {
+        for (const tr of el.getElementsByTagNameNS(W, "tr")) {
+          const cells = [...tr.children].filter(c => c.localName === "tc")
+            .map(tc => [...tc.getElementsByTagNameNS(W, "p")].map(paraText).join(" ").trim());
+          lines.push(cells.filter(Boolean).join(" | "));
+        }
+      } else if (el.localName === "sdt" || el.localName === "sdtContent") walk(el);
+    }
+  };
+  walk(xml.getElementsByTagNameNS(W, "body")[0] || xml.documentElement);
+  return lines.join("\n");
+}
+
+function htmlToText(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc.querySelectorAll("script, style").forEach(el => el.remove());
+  doc.querySelectorAll("tr").forEach(tr => {
+    tr.replaceWith(doc.createTextNode("\n" + [...tr.cells].map(c => c.textContent.trim()).filter(Boolean).join(" | ") + "\n"));
+  });
+  doc.querySelectorAll("br, p, div, li, h1, h2, h3, h4, h5, h6").forEach(el => el.append(doc.createTextNode("\n")));
+  return doc.body.textContent.replace(/[ \t]+/g, " ");
+}
+
+async function extractText(name, buffer) {
+  const ext = (name.match(/\.([^.]+)$/) || ["", ""])[1].toLowerCase();
+  if (ext === "pdf") return pdfToText(buffer);
+  if (ext === "docx") return docxToText(buffer);
+  if (ext === "doc") throw new Error("Older Word .doc files aren't supported. In Word, choose File → Save As → Word Document (.docx) or PDF, then upload that.");
+  if (ext === "pages") throw new Error("Pages files aren't supported. In Pages, choose File → Export To → PDF or Word, then upload that.");
+  const text = new TextDecoder().decode(buffer);
+  if (ext === "html" || ext === "htm") return htmlToText(text);
+  if (["txt", "md", "text", ""].includes(ext)) return text;
+  throw new Error(`.${ext} files aren't supported yet. Try PDF, Word (.docx), or plain text.`);
+}
+
+async function importFiles(files) {
+  for (const f of files) {
+    $("importStatus").textContent = `Reading ${f.name}…`;
+    try {
+      const text = await extractText(f.name, f.buffer);
+      if (!text.trim()) throw new Error("No text found in this file. If it's a scanned PDF (a photo of paper), the demo parser can't read it.");
+      importSyllabusText(text, f.name);
+    } catch (err) {
+      importLog.unshift({ id: newId(), label: f.name, error: err.message || String(err) });
+    }
+    renderImportLog();
+  }
+  $("importStatus").textContent = "";
+  renderAll();
+}
+
+// --- Task rows (shared by "This week" and the calendar's day detail) ---
+function taskRow(it, showDate) {
+  const meta = [showDate && it.date ? fmtDay(it.date) : "", fmtTime(it.time), it.course, it.note]
+    .filter(Boolean).map(esc).join(" · ");
+  return `<li class="task ${it.done ? "done" : ""}">
+    <input type="checkbox" data-toggle="${it.id}" ${it.done ? "checked" : ""} aria-label="Mark ${esc(it.title)} done">
+    <div class="body">
+      <div class="title">${esc(it.title)} ${badge(it.cat)}</div>
+      ${meta ? `<div class="meta">${meta}</div>` : ""}
+    </div>
+    <button class="icon" data-edit="${it.id}" title="Edit" aria-label="Edit ${esc(it.title)}">✎</button>
+    <button class="icon del" data-delete="${it.id}" title="Delete" aria-label="Delete ${esc(it.title)}">✕</button>
+  </li>`;
+}
+
+// --- This week: overdue, each day of the week, and undated to-dos ---
+function renderWeek() {
+  const start = weekStartOf(today), s = toISO(start), e = toISO(addDays(start, 6));
+  const vis = state.items.filter(isVisible);
+  const overdue = vis.filter(it => it.date && it.date < s && !it.done).sort(byDateTime);
+  const week = vis.filter(it => it.date >= s && it.date <= e).sort(byDateTime);
+  const anytime = vis.filter(it => !it.date).sort((a, b) => a.done - b.done);
+  const done = week.filter(it => it.done).length;
+
+  $("weekRange").textContent = `${fmtDay(s)} – ${fmtDay(e)} · ${done} of ${week.length} done`;
+  $("weekBar").style.width = week.length ? `${Math.round(done / week.length * 100)}%` : "0";
+
+  let html = "";
+  if (overdue.length) html += `<li class="day-head overdue">Overdue</li>` + overdue.map(it => taskRow(it, true)).join("");
+  let lastDay = "";
+  for (const it of week) {
+    if (it.date !== lastDay) {
+      html += `<li class="day-head ${it.date === todayISO ? "is-today" : ""}">${it.date === todayISO ? "Today · " : ""}${fmtDay(it.date)}</li>`;
+      lastDay = it.date;
+    }
+    html += taskRow(it);
+  }
+  if (!week.length) html += `<li class="empty">Nothing scheduled this week.</li>`;
+  if (anytime.length) html += `<li class="day-head">Anytime</li>` + anytime.map(it => taskRow(it)).join("");
+  $("weekList").innerHTML = html;
+}
+
+// --- Month calendar ---
+function renderLegend() {
+  $("legend").innerHTML = state.categories.map(c =>
+    `<button type="button" data-legend="${esc(c.id)}" aria-pressed="${!state.settings.hidden.includes(c.id)}">${badge(c.id)}</button>`).join("");
+}
+
+function renderCalendar() {
+  $("monthLabel").textContent = viewMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const first = weekStartOf(viewMonth);
+  const byDay = {};
+  for (const it of state.items) if (it.date && isVisible(it)) (byDay[it.date] ||= []).push(it);
+
+  const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  let html = names.map((_, i) => `<div class="cal-dow">${names[(i + state.settings.weekStart) % 7]}</div>`).join("");
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(first, i), iso = toISO(d);
+    const dayItems = (byDay[iso] || []).sort(byDateTime);
+    const cls = ["cal-cell", d.getMonth() !== viewMonth.getMonth() && "other", iso === todayISO && "today", iso === selectedDay && "selected"].filter(Boolean).join(" ");
+    html += `<div class="${cls}" data-day="${iso}" role="button" tabindex="0" aria-label="${fmtDay(iso)}, ${dayItems.length} items">
+      <div class="cal-num">${d.getDate()}</div>
+      ${dayItems.slice(0, 3).map(it => `<span class="chip ${it.done ? "done" : ""}" style="background:${catOf(it.cat).color}" title="${esc(it.title)}">${esc(it.title)}</span>`).join("")}
+      ${dayItems.length > 3 ? `<span class="more">+${dayItems.length - 3} more</span>` : ""}
+    </div>`;
+  }
+  $("calGrid").innerHTML = html;
+}
+
+function renderDayDetail() {
+  const dayItems = state.items.filter(it => it.date === selectedDay && isVisible(it)).sort(byDateTime);
+  $("dayDetail").innerHTML = `<ul class="list"><li class="day-head">${fmtDay(selectedDay)}</li>
+    ${dayItems.length ? dayItems.map(it => taskRow(it)).join("") : `<li class="empty">Nothing scheduled.</li>`}</ul>`;
+}
+
+// --- Add / edit form ---
+function renderCategorySelect() {
+  const sel = $("fCat"), current = sel.value;
+  sel.innerHTML = state.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  if (state.categories.some(c => c.id === current)) sel.value = current;
+}
+
+function startEdit(id) {
+  const it = state.items.find(x => x.id === id);
+  if (!it) return;
+  editingId = id;
+  $("fTitle").value = it.title; $("fCat").value = it.cat; $("fDate").value = it.date;
+  $("fTime").value = it.time; $("fNote").value = it.note;
+  $("formHeading").textContent = "Edit responsibility";
+  $("formSubmit").textContent = "Save changes";
+  $("formCancel").hidden = false; $("repeatWrap").hidden = true; $("countWrap").hidden = true;
+  $("formMsg").textContent = "";
+  $("add").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("fTitle").focus({ preventScroll: true });
+}
+
+function resetForm() {
+  editingId = null;
+  $("itemForm").reset();
+  $("fDate").value = selectedDay;
+  $("formHeading").textContent = "Add a responsibility";
+  $("formSubmit").textContent = "Add";
+  $("formCancel").hidden = true; $("repeatWrap").hidden = false; $("countWrap").hidden = true;
+  $("formMsg").textContent = "";
+}
+
+function repeatDates(start, repeat, count) {
+  const d = fromISO(start), out = [];
+  for (let i = 0; i < count; i++) {
+    const next = repeat === "daily" ? addDays(d, i) : repeat === "weekly" ? addDays(d, 7 * i)
+               : repeat === "biweekly" ? addDays(d, 14 * i) : addMonths(d, i);
+    out.push(toISO(next));
+  }
+  return out;
+}
+
+$("itemForm").onsubmit = e => {
+  e.preventDefault();
+  const fields = { title: $("fTitle").value.trim(), cat: $("fCat").value, date: $("fDate").value,
+                   time: $("fTime").value, note: $("fNote").value.trim() };
+  if (!fields.title) return;
+
+  if (editingId) {
+    Object.assign(state.items.find(x => x.id === editingId) || {}, fields);
+  } else {
+    const repeat = $("fRepeat").value;
+    if (repeat !== "none" && !fields.date) { $("formMsg").textContent = "Pick a date for the first time it happens."; return; }
+    const count = repeat === "none" ? 1 : Math.min(365, Math.max(2, +$("fCount").value || 2));
+    const dates = repeat === "none" ? [fields.date] : repeatDates(fields.date, repeat, count);
+    const series = dates.length > 1 ? newId() : "";
+    for (const date of dates) state.items.push({ ...fields, date, id: newId(), series, course: "", source: "manual", done: false });
+  }
+  save();
+  if (fields.date) { selectedDay = fields.date; viewMonth = new Date(fromISO(fields.date).getFullYear(), fromISO(fields.date).getMonth(), 1); }
+  resetForm();
+  renderAll();
+};
+$("formCancel").onclick = resetForm;
+$("fRepeat").onchange = () => { $("countWrap").hidden = $("fRepeat").value === "none"; };
+
+// --- Settings ---
+function renderSettings() {
+  $("setTitle").value = state.settings.title;
+  $("setWeekStart").value = String(state.settings.weekStart);
+  $("storageNote").innerHTML = bridge
+    ? `Saved automatically on this Mac in <code>${esc(window.__PLANNER_DATA_PATH__ || "Application Support")}</code>. Export a backup to move it or keep a copy.`
+    : `Saved in this web browser only. Export a backup to move it to another browser or into the Mac app.`;
+  const counts = {};
+  for (const it of state.items) counts[it.cat] = (counts[it.cat] || 0) + 1;
+  $("catList").innerHTML = state.categories.map(c => `
+    <div class="cat-row">
+      <input type="color" value="${c.color}" data-cat-color="${esc(c.id)}" aria-label="Color for ${esc(c.name)}">
+      <input type="text" value="${esc(c.name)}" data-cat-name="${esc(c.id)}" maxlength="30" aria-label="Name">
+      <span class="count">${counts[c.id] || 0} item${counts[c.id] === 1 ? "" : "s"}</span>
+      ${c.locked ? `<span class="lock" title="Used by the syllabus importer">🔒</span>`
+                 : `<button type="button" class="icon del" data-cat-delete="${esc(c.id)}" title="Delete category" style="width:26px">✕</button>`}
+    </div>`).join("");
+}
+
+$("settingsBtn").onclick = () => {
+  const open = $("settings").hidden;
+  $("settings").hidden = !open;
+  $("settingsBtn").setAttribute("aria-expanded", String(open));
+  if (open) { renderSettings(); $("settings").scrollIntoView({ behavior: "smooth", block: "start" }); }
+};
+$("setTitle").oninput = () => { state.settings.title = $("setTitle").value.trim() || "My Planner"; save(); renderAll(); };
+$("setWeekStart").onchange = () => { state.settings.weekStart = +$("setWeekStart").value; save(); renderAll(); };
+
+$("catList").addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.catColor && validColor(t.value)) catOf(t.dataset.catColor).color = t.value;
+  else if (t.dataset.catName && t.value.trim()) catOf(t.dataset.catName).name = t.value.trim();
+  else return;
+  save(); renderAll();
+});
+$("catList").addEventListener("click", async e => {
+  const id = e.target.dataset.catDelete;
+  if (!id) return;
+  const c = catOf(id), used = state.items.filter(it => it.cat === id);
+  const rest = state.categories.filter(x => x.id !== id);
+  const target = catOf(fallbackCat(rest));
+  const msg = used.length
+    ? `Delete “${c.name}”? Its ${used.length} item${used.length === 1 ? "" : "s"} will move to “${target.name}”.`
+    : `Delete the “${c.name}” category?`;
+  if (await askChoice(msg, [{ label: "Delete", value: true, kind: "danger" }, { label: "Cancel", value: false }])) {
+    state.categories = rest;
+    used.forEach(it => { it.cat = target.id; });
+    state.settings.hidden = state.settings.hidden.filter(h => h !== id);
+    save(); renderSettings(); renderAll();
+  }
+});
+$("newCatForm").onsubmit = e => {
+  e.preventDefault();
+  const name = $("newCatName").value.trim();
+  if (!name) return;
+  state.categories.push({ id: "c-" + newId(), name, color: $("newCatColor").value });
+  $("newCatName").value = "";
+  save(); renderSettings(); renderAll();
+};
+
+// Backups: a plain JSON file of everything.
+function backupName() { return `${(state.settings.title || "planner").replace(/[^\w-]+/g, "-")}-backup-${todayISO}.json`; }
+$("exportBtn").onclick = () => {
+  const text = JSON.stringify(state, null, 2);
+  if (bridge) { bridge.postMessage(JSON.stringify({ action: "export", data: text, filename: backupName() })); return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  a.download = backupName();
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("importBtn").onclick = () => {
+  if (bridge) bridge.postMessage(JSON.stringify({ action: "import" }));
+  else $("importFile").click();
+};
+$("importFile").onchange = async () => {
+  const file = $("importFile").files[0];
+  $("importFile").value = "";
+  if (file) plannerImport(await file.text());
+};
+// Also called by the Mac app after you pick a file.
+window.plannerImport = async text => {
+  let next = null;
+  try { next = normalize(JSON.parse(text)); } catch { /* handled below */ }
+  if (!next) { await askChoice("That file isn't a planner backup.", [{ label: "OK", value: true }]); return; }
+  const ok = await askChoice(`Replace everything in this planner with the backup (${next.items.length} items)?`,
+    [{ label: "Replace", value: true, kind: "danger" }, { label: "Cancel", value: false }]);
+  if (!ok) return;
+  state = next; save(); resetForm(); renderSettings(); renderAll();
+};
+$("clearAll").onclick = async () => {
+  const ok = await askChoice("Remove every item from this planner? Your categories and settings stay. This can't be undone unless you exported a backup.",
+    [{ label: "Remove all items", value: true, kind: "danger" }, { label: "Cancel", value: false }]);
+  if (ok) { state.items = []; save(); renderSettings(); renderAll(); }
+};
+
+// ---------------------------------------------------------------------------
+// Event wiring
+// ---------------------------------------------------------------------------
+$("loadSample").onclick = () => { $("syllabus").value = SAMPLE_SYLLABUS; $("course").value = ""; };
+$("parseBtn").onclick = () => {
+  const text = $("syllabus").value.trim();
+  if (!text) { $("importStatus").textContent = "Paste some syllabus text first (or load the sample)."; return; }
+  const course = $("course").value.trim();
+  importSyllabusText(text, course ? `${course} (pasted text)` : "Pasted text", course);
+  $("importStatus").textContent = "";
+  renderImportLog(); renderAll();
+};
+
+// File upload: the button, drag and drop, and (in the Mac app) the native file picker.
+$("chooseFiles").onclick = () => {
+  if (bridge) bridge.postMessage(JSON.stringify({ action: "pickSyllabi" }));
+  else $("syllabusFiles").click();
+};
+const readFiles = list => Promise.all([...list].map(async f => ({ name: f.name, buffer: await f.arrayBuffer() })));
+$("syllabusFiles").onchange = async () => {
+  const files = await readFiles($("syllabusFiles").files);
+  $("syllabusFiles").value = "";
+  importFiles(files);
+};
+// The Mac app passes picked files in as base64 text.
+window.plannerReceiveFiles = files =>
+  importFiles(files.map(f => ({ name: f.name, buffer: Uint8Array.from(atob(f.base64), c => c.charCodeAt(0)).buffer })));
+
+const drop = $("dropZone");
+["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => drop.addEventListener(t, () => drop.classList.remove("over")));
+drop.addEventListener("drop", async e => {
+  e.preventDefault();
+  if (e.dataTransfer.files.length) importFiles(await readFiles(e.dataTransfer.files));
+});
+// A file dropped anywhere else shouldn't replace the page.
+["dragover", "drop"].forEach(t => window.addEventListener(t, e => e.preventDefault()));
+
+$("prevMonth").onclick = () => { viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1); renderCalendar(); };
+$("nextMonth").onclick = () => { viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1); renderCalendar(); };
+$("todayBtn").onclick = () => { viewMonth = new Date(today.getFullYear(), today.getMonth(), 1); selectDay(todayISO); };
+
+function selectDay(iso) {
+  selectedDay = iso;
+  if (!editingId) $("fDate").value = iso;
+  renderCalendar(); renderDayDetail();
+}
+$("calGrid").addEventListener("click", e => { const c = e.target.closest("[data-day]"); if (c) selectDay(c.dataset.day); });
+$("calGrid").addEventListener("keydown", e => {
+  const c = e.target.closest("[data-day]");
+  if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); selectDay(c.dataset.day); }
+});
+$("legend").addEventListener("click", e => {
+  const b = e.target.closest("[data-legend]");
+  if (!b) return;
+  const id = b.dataset.legend, h = state.settings.hidden;
+  state.settings.hidden = h.includes(id) ? h.filter(x => x !== id) : [...h, id];
+  save(); renderAll();
+});
+
+// Checkboxes, edit, and delete work the same everywhere a task appears.
+document.addEventListener("change", e => {
+  const id = e.target.dataset && e.target.dataset.toggle;
+  if (!id) return;
+  const it = state.items.find(x => x.id === id);
+  if (it) { it.done = e.target.checked; save(); renderAll(); }
+});
+document.addEventListener("click", async e => {
+  const btn = e.target.closest("[data-edit],[data-delete]");
+  if (!btn) return;
+  if (btn.dataset.edit) { startEdit(btn.dataset.edit); return; }
+  const it = state.items.find(x => x.id === btn.dataset.delete);
+  if (!it) return;
+  let remove = [it.id];
+  const later = it.series ? state.items.filter(x => x.series === it.series && x.date >= it.date) : [];
+  if (later.length > 1) {
+    const choice = await askChoice(`“${it.title}” repeats. What do you want to delete?`, [
+      { label: "Just this one", value: "one" },
+      { label: `This and ${later.length - 1} later`, value: "all", kind: "danger" },
+      { label: "Cancel", value: null }]);
+    if (!choice) return;
+    if (choice === "all") remove = later.map(x => x.id);
+  }
+  state.items = state.items.filter(x => !remove.includes(x.id));
+  if (remove.includes(editingId)) resetForm();
+  save(); renderAll();
+});
+
+resetForm();
+renderAll();
+</script>
+</body>
+</html>
