@@ -8,6 +8,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Playfair+Display:wght@900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap">
 <link rel="stylesheet" href="styles.css">
+<style>
+/* "From the blog" article. Scoped to .blog so nothing else on the page changes. */
+.blog { max-width: 680px; }
+.blog h2 { font-size: clamp(26px, 3.6vw, 34px); margin: 4px 0 6px; }
+.blog h3 { font-size: 20px; margin: 28px 0 8px; }
+.blog p, .blog li { color: var(--ink-soft); }
+.blog p { margin: 0 0 14px; }
+.blog ul, .blog ol { margin: 0 0 14px; padding-left: 22px; }
+.blog li { margin: 4px 0; }
+.blog strong { color: var(--ink); }
+.blog .formula {
+  margin: 16px 0; padding: 12px 16px; border-left: 3px solid var(--red); background: var(--tint);
+  font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.5;
+}
+.blog .byline { font-family: var(--sans); font-size: 12px; color: var(--muted); margin: 0 0 18px; }
+.blog .signoff { border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 24px; }
+</style>
 </head>
 <body>
 <header class="container">
@@ -39,6 +56,52 @@
   <div class="columns" style="margin-top:16px">
     <div><h3><a href="screen-3.html">Report &amp; invoice</a></h3><p class="meta">Screen 3 · 6 a.m. report and monthly bill</p></div>
   </div>
+
+  <div class="section-label" id="blog">From the blog</div>
+  <article class="blog" aria-labelledby="blog-title">
+    <h2 id="blog-title">What Your Morning Fuel Stop Really Costs</h2>
+    <p class="byline">By our student team · Paul College, University of New Hampshire</p>
+
+    <p>We&rsquo;re a small team of business students at the University of New Hampshire&rsquo;s Paul College. This fall we&rsquo;ve been studying how landscaping, snow removal and commercial cleaning companies in southern New Hampshire start their day. One routine kept standing out: the morning fuel stop. It looks like a few minutes. Added up, it can cost as much as a full-time employee.</p>
+
+    <h3>The cost that hides on the timesheet</h3>
+    <p>Most owners watch fuel closely through the price per gallon, because it&rsquo;s printed on every receipt. But a fuel stop has a second cost that never appears on a receipt: the time your crew spends driving to the station, waiting, filling up and getting back on the road.</p>
+    <p>That time is paid. It shows up on the timesheet as ordinary hours, mixed in with everything else, which is why it&rsquo;s easy to miss.</p>
+    <p>Here&rsquo;s how to put a dollar figure on it:</p>
+    <p class="formula">Yearly fuel-stop cost = people per truck × minutes per stop ÷ 60 × hourly labor cost × fuel stops per week (whole fleet) × weeks worked per year</p>
+    <p>Use your <em>loaded</em> labor cost: wages plus payroll taxes, workers&rsquo; comp and benefits, not just base pay.</p>
+
+    <h3>A worked example</h3>
+    <p>Take a made-up company with 10 trucks:</p>
+    <ul>
+      <li><strong>3 people</strong> ride in each truck.</li>
+      <li>A fuel stop takes about <strong>20 minutes</strong> start to finish, counting the detour, the line and paying.</li>
+      <li>Loaded labor cost is <strong>$28 an hour</strong> per person.</li>
+      <li>Each truck fuels <strong>3 times a week</strong>, so the fleet makes <strong>30 stops a week</strong>.</li>
+      <li>They work <strong>40 weeks</strong> a year.</li>
+    </ul>
+    <p>One stop ties up 3 people for 20 minutes, which is 1 labor-hour, or <strong>$28</strong> before any fuel goes in the tank. Thirty stops a week comes to <strong>$840 a week</strong>, and over 40 weeks that&rsquo;s <strong>$33,600 a year</strong> spent paying crews to stand at gas pumps.</p>
+    <p>There&rsquo;s a handy shortcut too. In this example, <strong>every minute a stop takes is worth about $1,680 a year</strong>. A station 5 minutes closer saves around $8,400. A stop that runs 10 minutes long costs about $16,800.</p>
+    <p>That&rsquo;s also the conservative version. It leaves out:</p>
+    <ul>
+      <li><strong>Late starts.</strong> A first job that begins 20 minutes late can push the whole day back, and the last job into overtime.</li>
+      <li><strong>Storm mornings.</strong> Before a snowstorm, every truck and loader needs fuel at once, usually before dawn.</li>
+      <li><strong>Paperwork.</strong> Someone in the office still has to match dozens of fuel-card receipts to trucks every month.</li>
+    </ul>
+
+    <h3>Run your own numbers</h3>
+    <p>The example is made up, but your number doesn&rsquo;t have to be. Take last month&rsquo;s timesheets and fuel receipts and answer four questions:</p>
+    <ol>
+      <li>How many people ride in each truck?</li>
+      <li>How long does a fuel stop really take? Ask a crew lead, not the schedule.</li>
+      <li>What&rsquo;s your loaded hourly labor cost?</li>
+      <li>How many fuel stops does your whole fleet make in a week?</li>
+    </ol>
+    <p>Multiply it out. Even if you never change a thing, you&rsquo;ll know what the habit costs you. And if the number is big, you have options: fueling at day&rsquo;s end instead of morning, a closer station, or fewer stops with fuller tanks.</p>
+
+    <h3>What we&rsquo;re building</h3>
+    <p class="signoff">Our own answer was to move the fueling to the hours when nobody&rsquo;s on the clock. That&rsquo;s NightFuel: we fuel your trucks and equipment overnight at your own lot, so crews roll out at 6 a.m. full and ready to work. If you run a fleet in southern New Hampshire, we&rsquo;d love to hear what your number came out to. Reach us at <strong>[team email]</strong>.</p>
+  </article>
   <div class="section-label">Sample data check</div>
   <p class="meta" id="data-check">Loading data.js…</p>
   <script>
