@@ -24,6 +24,13 @@
 }
 .blog .byline { font-family: var(--sans); font-size: 12px; color: var(--muted); margin: 0 0 18px; }
 .blog .signoff { border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 24px; }
+/* "Share it on LinkedIn" post under the blog. Scoped to .share. */
+.share { max-width: 680px; }
+.share .post {
+  margin: 0 0 12px; padding: 16px 18px; border: 1px solid var(--ink); border-left: 6px solid var(--red);
+  white-space: pre-line; color: var(--ink-soft);
+}
+.share .post .hashtags { color: var(--blue); font-family: var(--sans); font-size: 14px; }
 </style>
 </head>
 <body>
@@ -103,6 +110,40 @@
     <p class="signoff">Our own answer was to move the fueling to the hours when nobody&rsquo;s on the clock. That&rsquo;s NightFuel: we fuel your trucks and equipment overnight at your own lot, so crews roll out at 6 a.m. full and ready to work. If you run a fleet in southern New Hampshire, we&rsquo;d love to hear what your number came out to. Reach us at <strong>[team email]</strong>.</p>
     <p class="meta"><a href="images/x-thread.png" target="_blank" rel="noopener">See this post as a 5-part thread on X &rarr;</a></p>
   </article>
+
+  <div class="section-label" id="share">Share it on LinkedIn</div>
+  <section class="share" aria-labelledby="share">
+    <p class="meta">The blog in under 150 words, ready to paste into a LinkedIn post. By Tyler Bisbee.</p>
+    <blockquote class="post" id="linkedin-post">Your crew&rsquo;s morning fuel stop might cost as much as a full-time employee.
+
+Our UNH Paul College team ran the numbers for a 10-truck landscaping company:
+
+1. A 20-minute stop with 3 people aboard is 1 paid labor-hour, about $28, before a drop of fuel.
+2. 30 stops a week for 40 weeks comes to $33,600 a year paying crews to stand at the pump.
+3. Every minute a stop takes is worth about $1,680 a year. Cut 5 minutes, save $8,400.
+
+And that&rsquo;s before late starts, storm mornings and fuel-card paperwork.
+
+So we&rsquo;re building NightFuel: we fuel fleets overnight at their own lot, so crews roll out at 6 a.m. ready to work.
+
+Fleet owners: how long does your crew&rsquo;s fuel stop really take?
+
+<span class="hashtags">#SmallBusiness #Landscaping #FleetManagement #UNH</span></blockquote>
+    <div class="actions">
+      <button class="btn secondary" type="button" id="copy-post">Copy post text</button>
+      <span class="meta" id="copy-status" role="status"></span>
+    </div>
+  </section>
+  <script>
+    document.getElementById("copy-post").addEventListener("click", () => {
+      const text = document.getElementById("linkedin-post").innerText.trim();
+      const status = document.getElementById("copy-status");
+      navigator.clipboard.writeText(text)
+        .then(() => { status.textContent = "Copied. Paste it into a new LinkedIn post."; })
+        .catch(() => { status.textContent = "Couldn't copy. Select the text above and copy it."; });
+    });
+  </script>
+
   <div class="section-label">Sample data check</div>
   <p class="meta" id="data-check">Loading data.js…</p>
   <script>
